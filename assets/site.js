@@ -32,8 +32,8 @@ var C = {
   proof:[
     { fig:"12+",
       label:{ar:"سنة في قيادة فرق تجارية",en:"Years leading commercial teams"},
-      src:{ar:"من 2017 حتى اليوم، عشرة أدوار",en:"2017 to today, ten roles"} },
-    { fig:"62%",
+      src:{ar:"من 2017 حتى اليوم، اثنا عشر دورًا",en:"2017 to today, twelve roles"} },
+    { fig:"99%+",
       label:{ar:"نمو حصة المنتجات السوقية أمام المنافسين",en:"Product market share growth against competitors"},
       src:{ar:"حلول كير، عبر نون وأمازون وترينديول وسلة",en:"Hulul Care, across Noon, Amazon, Trendyol and Salla"} },
     { fig:"1,500+",
@@ -41,7 +41,10 @@ var C = {
       src:{ar:"حلول كير، محفظة متعددة العلامات",en:"Hulul Care, multi brand portfolio"} },
     { fig:"4,700+",
       label:{ar:"جهة اتصال، و900+ نشاط تجاري",en:"Business contacts, 900+ active companies"},
-      src:{ar:"بُنيت في عقال، وموثقة في عرض EventX",en:"Built at Aqaal, documented in the EventX proposal"} }
+      src:{ar:"بُنيت في عقال، وموثقة في عرض EventX",en:"Built at Aqaal, documented in the EventX proposal"} },
+    { fig:"620",
+      label:{ar:"تعديلًا منشورًا على منصة تشغيل بنيتها في ثلاثة أشهر",en:"Shipped changes to an operating platform I built in three months"},
+      src:{ar:"سجل المستودع، 16 سبتمبر حتى 12 ديسمبر 2026",en:"Repository history, 16 Sep to 12 Dec 2026"} }
   ],
 
   doing:[
@@ -60,7 +63,41 @@ var C = {
   ],
 
   cases:[
-    { org:"Aqaal", yr:"2026", study:true,
+    { org:{ar:"دراسة حالة",en:"Case study"}, yr:"2026", study:true,
+      name:{ar:"منصة تشغيل لوكالة تسويق في جدة · بُنيت من الصفر",en:"An operating platform for a Jeddah marketing agency · built from zero"},
+      beats:[
+        { h:{ar:"الوضع",en:"The situation"},
+          p:{ar:"وكالة تسويق ضمن مجموعة متعددة القطاعات، تعمل بين واتساب وجداول متفرقة وأدوات اشتراك لا تتحدث مع بعضها. لا مكان واحد يجيب: أين العميل الآن، ومن ينتظر قرار من، وكم حُصّل فعلًا.",
+             en:"A marketing agency inside a multi sector group, running on WhatsApp, scattered spreadsheets and subscription tools that did not talk to each other. Nowhere answered: where is this client now, who is waiting on whose decision, and what has actually been collected."} },
+        { h:{ar:"ما فعلتُه",en:"What I did"},
+          p:{ar:"قدتُ بناء منصة تشغيل كاملة بالذكاء الاصطناعي، وكتبتُ كل قاعدة عمل فيها بنفسي: من أول رسالة واتساب إلى عرض السعر الموقّع إلكترونيًا، والعقد، والفاتورة، والتحصيل، والمحتوى واعتماده ونشره على تسع منصات، وبوابات للعملاء والمناديب، ومحاسبة وموارد بشرية لكيانين، وجسور موقّعة مع منصات المجموعة الأخرى.",
+             en:"I led the build of a complete operating platform with AI, and wrote every business rule in it myself: from the first WhatsApp message to an e-signed quote, contract, invoice and collection, through content approval and publishing to nine platforms, client and sales rep portals, accounting and HR for two legal entities, and signed bridges to the group's other platforms."} },
+        { h:{ar:"ما خرج منها",en:"What came out"},
+          p:{ar:"نظام واحد يشغّل القطاع يوميًا لفريق بثمانية أدوار وصلاحيات، بدل أكثر من أداة اشتراك. كل قرار مالي يمر بتوقيع وسجل تدقيق، وكل رقم في التقارير محسوب من المستند لا مكتوب باليد.",
+             en:"One system running the sector every day, for a team with eight roles and permission levels, in place of several subscription tools. Every financial decision passes a signature and an audit log, and every report figure is computed from the source document, never typed in."} }
+      ],
+      figs:[
+        { v:"620", badge:"doc",
+          p:{ar:"تعديلًا منشورًا في 88 يومًا",en:"Changes shipped in 88 days"},
+          b:{ar:"موثّق",en:"Documented"} },
+        { v:"138", badge:"doc",
+          p:{ar:"وحدة برمجية · 89 للخادم و49 للواجهة",en:"Code modules · 89 server, 49 interface"},
+          b:{ar:"موثّق",en:"Documented"} },
+        { v:"49", badge:"doc",
+          p:{ar:"ترقية لقاعدة البيانات بلا توقف للخدمة",en:"Database upgrades with no downtime"},
+          b:{ar:"موثّق",en:"Documented"} },
+        { v:"24", badge:"doc",
+          p:{ar:"حزمة اختبار آلي تتجاوز ألف فحص",en:"Automated test suites, over a thousand checks"},
+          b:{ar:"موثّق",en:"Documented"} },
+        { v:"9", badge:"doc",
+          p:{ar:"منصات تواصل تُنشر عليها مباشرة",en:"Social platforms published to directly"},
+          b:{ar:"موثّق",en:"Documented"} },
+        { v:"84 / 110", badge:"doc",
+          p:{ar:"من العملاء المحتملين وصلوا عبر واتساب وسُجّلوا آليًا",en:"Leads arrived through WhatsApp and were logged automatically"},
+          b:{ar:"موثّق",en:"Documented"} }
+      ] },
+
+    { org:"Aqaal", yr:"2026", study:false,
       name:{ar:"ليالي الرافدين · دراسة استثمارية متكاملة",en:"Rafidain Nights · Full investment study"},
       beats:[
         { h:{ar:"الوضع",en:"The situation"},
@@ -115,10 +152,16 @@ var C = {
   ],
 
   roles:[
-    { when:{ar:"2026 إلى الآن",en:"2026 to present"}, now:true,
+    { when:{ar:"سبتمبر 2026 إلى الآن",en:"Sep 2026 to present"}, now:true,
+      role:{ar:"مدير قطاع التسويق",en:"Head of the Marketing Sector"},
+      org:{ar:"مجموعة تجارية متعددة القطاعات · جدة",en:"A multi sector business group · Jeddah"} },
+    { when:{ar:"سبتمبر 2026 إلى الآن",en:"Sep 2026 to present"}, now:true,
+      role:{ar:"مدير التطوير للقطاعات والكيان الأم",en:"Director of Development, all sectors and the parent company"},
+      org:{ar:"المجموعة نفسها · جدة",en:"The same group · Jeddah"} },
+    { when:{ar:"2026 حتى سبتمبر 2026",en:"2026 to Sep 2026"},
       role:{ar:"مدير المشاريع والتطوير",en:"Projects & Development Manager"},
       org:{ar:"وكالة عقال · تابعة لبولد براند · جدة",en:"Aqaal Agency · a Bold Brand company · Jeddah"} },
-    { when:{ar:"يونيو 2026 إلى الآن",en:"Jun 2026 to present"}, now:true,
+    { when:{ar:"يونيو 2026 حتى سبتمبر 2026",en:"Jun 2026 to Sep 2026"},
       role:{ar:"مدير التطوير",en:"Development Director"},
       org:{ar:"بولد براند · السعودية",en:"Bold Brand · Saudi Arabia"} },
     { when:{ar:"حتى مايو 2026",en:"Until May 2026"},
@@ -193,11 +236,14 @@ var C = {
       a:{ar:"كل رقم هنا يذكر مصدره، وما لم أستطع التحقق منه لم أضعه. اطلب مني الدراسة خلف أي منها.",
          en:"Every figure on this page names its source, and the ones I could not verify are not here. Ask me for the study behind any of them."} },
     { q:{ar:"عملتَ في الوكالات والسلع الاستهلاكية والتجارة الإلكترونية. أيّها أنت؟",en:"You have worked across agencies, FMCG and e-commerce. Which are you?"},
-      a:{ar:"تجاري. القطاع يتغير، والعمل لا يتغير: اعثر على الفرصة، ابنِ الحالة، أغلقها، ثم شغّلها.",
-         en:"Commercial. The category changes, the job does not: find the opening, build the case, close it, run it."} },
+      a:{ar:"تجاري. القطاع يتغير، والعمل لا يتغير: اعثر على الفرصة، ابنِ الحالة، أغلقها، ثم ابنِ النظام الذي يشغّلها.",
+         en:"Commercial. The category changes, the job does not: find the opening, build the case, close it, then build the system that runs it."} },
+    { q:{ar:"هل بنيتَ المنصة بنفسك؟",en:"Did you build the platform yourself?"},
+      a:{ar:"صممتُها وأدرتُ بناءها بالذكاء الاصطناعي، وكل قاعدة عمل فيها قراري. لستُ مبرمجًا تقليديًا، وهذا بالضبط ما تغيّر: من يفهم العمل يستطيع الآن أن يبني نظامه.",
+         en:"I designed it and directed its build with AI, and every business rule in it is my decision. I am not a traditional programmer, and that is exactly what changed: the person who understands the business can now build its system."} },
     { q:{ar:"هل أنت متاح الآن؟",en:"Are you available now?"},
-      a:{ar:"نعم. قيادة تطوير الأعمال، والقيادة التجارية، والنمو والشراكات.",
-         en:"Yes. Business development leadership, commercial leadership, growth and partnerships."} },
+      a:{ar:"أقود حاليًا قطاع التسويق والتطوير في مجموعة بجدة. منفتح على الشراكات والاستشارات المختارة في النمو التجاري وبناء أنظمة التشغيل.",
+         en:"I currently lead marketing and development for a group in Jeddah. Open to selected partnerships and advisory work on commercial growth and operating systems."} },
     { q:{ar:"عربي أم إنجليزي؟",en:"Arabic or English?"},
       a:{ar:"العربية لغتي الأم، وإنجليزيتي متقدمة. المجلسان، والغرفتان.",
          en:"Arabic is my first language and my English is advanced. Both boards, both rooms."} }
@@ -219,6 +265,11 @@ var C = {
          {ar:"الحملات الرقمية والإعلانات الممولة",en:"Digital campaigns and paid media"},
          {ar:"المعارض والفعاليات الكبرى",en:"Major expos and events"},
          {ar:"الذكاء الاصطناعي في التسويق",en:"AI in marketing"}] },
+    { g:{ar:"الأنظمة والأتمتة",en:"Systems and automation"},
+      i:[{ar:"بناء منصات التشغيل بالذكاء الاصطناعي",en:"Building operating platforms with AI"},
+         {ar:"أتمتة واتساب والمبيعات والتحصيل",en:"WhatsApp, sales and collection automation"},
+         {ar:"سير الاعتمادات والصلاحيات والتدقيق",en:"Approval flows, permissions and audit trails"},
+         {ar:"ربط المنصات ببعضها",en:"Connecting platforms to each other"}] },
     { g:{ar:"القيادة والأدوات",en:"Leadership and tools"},
       i:[{ar:"قيادة فرق متعددة التخصصات",en:"Leading multi disciplinary teams"},
          {ar:"Adobe Creative Suite",en:"Adobe Creative Suite"},
@@ -321,7 +372,7 @@ function render(){
   C.cases.forEach(function(c, ci){
     var box = el('article','case rise');
     var top = el('div','case-top');
-    top.appendChild(el('span','case-org', c.org));
+    top.appendChild(typeof c.org === 'string' ? el('span','case-org', c.org) : bi('span','case-org', c.org));
     if(c.yr) top.appendChild(el('span','case-yr', c.yr));
     box.appendChild(top);
     box.appendChild(bi('h3', null, c.name));
@@ -360,6 +411,19 @@ function render(){
       });
       st.appendChild(figs);
       box.appendChild(st);
+    } else if(c.figs){
+      /* other cases show their figures plainly, already lit */
+      var st2 = el('div','study');
+      var figs2 = el('div','figs');
+      c.figs.forEach(function(f){
+        var fg = el('div','fig lit shown');
+        fg.appendChild(el('b', null, f.v));
+        fg.appendChild(bi('p', null, f.p));
+        fg.appendChild(bi('span','badge ' + f.badge, f.b));
+        figs2.appendChild(fg);
+      });
+      st2.appendChild(figs2);
+      box.appendChild(st2);
     }
     cs.appendChild(box);
   });

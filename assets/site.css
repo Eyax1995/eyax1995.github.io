@@ -504,6 +504,7 @@ a.cred:hover{border-color:var(--accent);transform:translateY(-3px)}
   transition:border-color .5s var(--ease);
 }
 .fig.lit{border-color:var(--accent-muted)}
+.fig.shown{--h:1}
 .fig b{display:block;font-family:var(--display);font-weight:700;font-size:26px;line-height:1;letter-spacing:-.02em}
 .fig p{margin-top:8px;font-size:13px;color:var(--text-secondary);max-width:26ch}
 .badge{
