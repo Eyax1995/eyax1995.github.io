@@ -201,6 +201,14 @@ var DATA = {
   roles: [
     {
       when: { ar: '2026 – الآن', en: '2026 – Present' }, now: true, defaultOpen: true,
+      role: { ar: 'تطوير الأعمال والقيادة التجارية', en: 'Business Development & Commercial Leadership' },
+      org: { ar: 'نُبل وابتكار · جدة', en: 'Nubl & Ibtikar · Jeddah' },
+      bullets: [
+        { ar: 'قيادة تطوير الأعمال والشراكات الاستراتيجية وتوسيع المحفظة التجارية والعملاء ضمن منظومة نُبل وابتكار في جدة.', en: 'Driving business development, strategic partnerships, and commercial client expansion at Nubl & Ibtikar in Jeddah.' }
+      ]
+    },
+    {
+      when: { ar: '2026', en: '2026' }, defaultOpen: true,
       role: { ar: 'مدير المشاريع والتطوير', en: 'Projects & Development Manager' },
       org: { ar: 'وكالة عقال (3qal.sa) — تابعة لبولد براند · جدة', en: 'Aqaal Agency (3qal.sa) — a Bold Brand company · Jeddah' },
       bullets: [
@@ -210,7 +218,7 @@ var DATA = {
       ]
     },
     {
-      when: { ar: 'يونيو 2026 – الآن', en: 'Jun 2026 – Present' }, now: true, defaultOpen: true,
+      when: { ar: '2026', en: '2026' },
       role: { ar: 'مدير التطوير', en: 'Development Director' },
       org: { ar: 'بولد براند · السعودية', en: 'Bold Brand · Saudi Arabia' },
       bullets: [
@@ -306,6 +314,7 @@ var DATA = {
   ],
 
   brands: [
+    { mark: 'ن', n: { ar: 'نُبل وابتكار', en: 'Nubl & Ibtikar' }, t: { ar: 'المقر الحالي · جدة', en: 'Current · Jeddah' } },
     { logo: 'assets/img/brands/aqaal.svg', mark: 'ع', n: { ar: 'وكالة عقال', en: 'Aqaal Agency' }, t: { ar: 'تطوير أعمال وقيادة مشاريع', en: 'Projects & BD leadership' } },
     { logo: 'assets/img/brands/boldbrand.png', mark: 'B', n: { ar: 'بولد براند', en: 'Bold Brand' }, t: { ar: 'إدارة التطوير والتأسيس', en: 'Development director' } },
     { logo: 'assets/img/brands/hululcare.png', mark: 'HC', n: { ar: 'حلول كير', en: 'Hulul Care' }, t: { ar: 'محفظة 1,500+ صنف', en: '1,500+ SKU portfolio' } },
@@ -829,9 +838,63 @@ function initHoldStudy(){
   holdApi = { repaint: paint };
 }
 
-/* Pointer Spotlight, 3D Executive Card Tilt, Magnetic Buttons */
+/* Pointer Spotlight, Interactive 3D Character Stage & Pose Switcher, Magnetic Buttons */
 function initMotionPhysics(){
-  if(!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 3D Character Pose Switcher (works on both desktop & touch) */
+  var rig = $('#avatarRig');
+  var poseBtns = $$('.pose-btn');
+  var poseImgs = $$('.avatar-img');
+  if(poseBtns.length && poseImgs.length){
+    poseBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var pose = btn.getAttribute('data-pose');
+        if(btn.classList.contains('active')) return;
+        poseBtns.forEach(function(b){ b.classList.toggle('active', b === btn); });
+        if(rig && !reduced){
+          rig.classList.add('flipping');
+          rig.style.setProperty('--ry', '18deg');
+          setTimeout(function(){
+            poseImgs.forEach(function(im){ im.classList.toggle('active', im.getAttribute('data-pose') === pose); });
+            rig.style.setProperty('--ry', '0deg');
+            setTimeout(function(){ rig.classList.remove('flipping'); }, 450);
+          }, 140);
+        } else {
+          poseImgs.forEach(function(im){ im.classList.toggle('active', im.getAttribute('data-pose') === pose); });
+        }
+      });
+    });
+  }
+
+  /* Interactive Drag-to-Rotate on 3D Character Stage (desktop + mobile) */
+  var stage = $('#avatarStage');
+  var dragging = false, dragX = 0, dragY = 0;
+  if(stage && rig && !reduced){
+    stage.addEventListener('pointerdown', function(e){
+      dragging = true;
+      dragX = e.clientX;
+      dragY = e.clientY;
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      var dx = clamp((e.clientX - dragX) / 6, -24, 24);
+      var dy = clamp((e.clientY - dragY) / 8, -16, 16);
+      rig.style.setProperty('--ry', dx.toFixed(2) + 'deg');
+      rig.style.setProperty('--rx', (-dy).toFixed(2) + 'deg');
+    });
+    function releaseDrag(){
+      if(!dragging) return;
+      dragging = false;
+      rig.style.setProperty('--rx', '0deg');
+      rig.style.setProperty('--ry', '0deg');
+    }
+    stage.addEventListener('pointerup', releaseDrag);
+    stage.addEventListener('pointercancel', releaseDrag);
+  }
+
+  if(!matchMedia('(pointer: fine)').matches || reduced) return;
 
   /* Spotlight across cards */
   document.addEventListener('pointermove', function(e){
@@ -842,23 +905,25 @@ function initMotionPhysics(){
     card.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
   }, { passive: true });
 
-  /* 3D Hero Portrait Tilt & Architectural Parallax */
-  var hero = $('#hero'), pCard = $('#portraitCard'), bg = $('#heroBackdrop');
-  if(hero && pCard){
+  /* 3D Hero Character Cursor Tracking & Architectural Parallax */
+  var hero = $('#hero'), bg = $('#heroBackdrop');
+  if(hero && rig){
     hero.addEventListener('pointermove', function(e){
+      if(dragging) return;
       var r = hero.getBoundingClientRect();
       var nx = (e.clientX - r.left) / r.width - 0.5;
       var ny = (e.clientY - r.top) / r.height - 0.5;
-      pCard.style.setProperty('--rx', (-ny * 7.5).toFixed(2) + 'deg');
-      pCard.style.setProperty('--ry', (nx * 9).toFixed(2) + 'deg');
+      rig.style.setProperty('--rx', (-ny * 12).toFixed(2) + 'deg');
+      rig.style.setProperty('--ry', (nx * 16).toFixed(2) + 'deg');
       if(bg){
         bg.style.setProperty('--px', (-nx * 18).toFixed(1) + 'px');
         bg.style.setProperty('--py', (-ny * 12).toFixed(1) + 'px');
       }
     }, { passive: true });
     hero.addEventListener('pointerleave', function(){
-      pCard.style.setProperty('--rx', '0deg');
-      pCard.style.setProperty('--ry', '0deg');
+      if(dragging) return;
+      rig.style.setProperty('--rx', '0deg');
+      rig.style.setProperty('--ry', '0deg');
       if(bg){ bg.style.setProperty('--px', '0px'); bg.style.setProperty('--py', '0px'); }
     });
   }
