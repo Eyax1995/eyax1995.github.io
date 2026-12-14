@@ -838,60 +838,142 @@ function initHoldStudy(){
   holdApi = { repaint: paint };
 }
 
-/* Pointer Spotlight, Interactive 3D Character Stage & Pose Switcher, Magnetic Buttons */
+/* Pointer Spotlight, 60fps 3D Jack Bust Cursor-Follow & Parallax Engine, Live Jeddah Clock */
 function initMotionPhysics(){
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* 3D Character Pose Switcher (works on both desktop & touch) */
-  var rig = $('#avatarRig');
-  var poseBtns = $$('.pose-btn');
-  var poseImgs = $$('.avatar-img');
-  if(poseBtns.length && poseImgs.length){
-    poseBtns.forEach(function(btn){
-      btn.addEventListener('click', function(){
-        var pose = btn.getAttribute('data-pose');
-        if(btn.classList.contains('active')) return;
-        poseBtns.forEach(function(b){ b.classList.toggle('active', b === btn); });
-        if(rig && !reduced){
-          rig.classList.add('flipping');
-          rig.style.setProperty('--ry', '18deg');
-          setTimeout(function(){
-            poseImgs.forEach(function(im){ im.classList.toggle('active', im.getAttribute('data-pose') === pose); });
-            rig.style.setProperty('--ry', '0deg');
-            setTimeout(function(){ rig.classList.remove('flipping'); }, 450);
-          }, 140);
-        } else {
-          poseImgs.forEach(function(im){ im.classList.toggle('active', im.getAttribute('data-pose') === pose); });
-        }
-      });
-    });
+  /* Live Jeddah KSA Clock */
+  var clk = $('#jedClock');
+  if(clk){
+    function updateClock(){
+      try {
+        var t = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(new Date());
+        clk.textContent = 'JED · ' + t + ' KSA';
+      } catch(e) {
+        clk.textContent = 'JED · KSA';
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
   }
 
-  /* Interactive Drag-to-Rotate on 3D Character Stage (desktop + mobile) */
-  var stage = $('#avatarStage');
-  var dragging = false, dragX = 0, dragY = 0;
-  if(stage && rig && !reduced){
-    stage.addEventListener('pointerdown', function(e){
-      dragging = true;
-      dragX = e.clientX;
-      dragY = e.clientY;
-      stage.setPointerCapture(e.pointerId);
-    });
-    stage.addEventListener('pointermove', function(e){
-      if(!dragging) return;
-      var dx = clamp((e.clientX - dragX) / 6, -24, 24);
-      var dy = clamp((e.clientY - dragY) / 8, -16, 16);
-      rig.style.setProperty('--ry', dx.toFixed(2) + 'deg');
-      rig.style.setProperty('--rx', (-dy).toFixed(2) + 'deg');
-    });
-    function releaseDrag(){
-      if(!dragging) return;
-      dragging = false;
-      rig.style.setProperty('--rx', '0deg');
-      rig.style.setProperty('--ry', '0deg');
+  /* 60fps Spring-Interpolated 3D Jack Bust Physics (cursor follow + drag orbit) */
+  var hero = $('#hero');
+  var center = $('#jackCenter');
+  var rig = $('#jackRig');
+  var bust = $('#jackBust');
+  var wBack = $('#jackWordBack');
+  var wFront = $('#jackWordFront');
+  var spot = $('#heroSpotlight');
+  var bg = $('#heroBackdrop');
+
+  if(hero && rig && !reduced){
+    var target = { rx: 0, ry: 0, bx: 0, by: 0, tx: 0, ty: 0, lx: 50, ly: 44 };
+    var cur    = { rx: 0, ry: 0, bx: 0, by: 0, tx: 0, ty: 0, lx: 50, ly: 44 };
+    var raf = null;
+    var dragging = false, dragX = 0, dragY = 0;
+
+    function tick(){
+      var k = 0.12;
+      var diff = 0;
+      for(var key in cur){
+        var d = target[key] - cur[key];
+        cur[key] += d * k;
+        diff += Math.abs(d);
+      }
+
+      rig.style.setProperty('--rx', cur.rx.toFixed(2) + 'deg');
+      rig.style.setProperty('--ry', cur.ry.toFixed(2) + 'deg');
+      rig.style.setProperty('--bx', cur.bx.toFixed(1) + 'px');
+      rig.style.setProperty('--by', cur.by.toFixed(1) + 'px');
+
+      if(bust){
+        bust.style.setProperty('--sx', (-cur.ry * 1.1).toFixed(1) + 'px');
+        bust.style.setProperty('--sy', (26 + cur.rx * 0.9).toFixed(1) + 'px');
+      }
+      if(wBack){
+        wBack.style.setProperty('--tx', cur.tx.toFixed(1) + 'px');
+        wBack.style.setProperty('--ty', cur.ty.toFixed(1) + 'px');
+      }
+      if(wFront){
+        wFront.style.setProperty('--tx', (cur.tx * 0.72).toFixed(1) + 'px');
+        wFront.style.setProperty('--ty', (cur.ty * 0.72).toFixed(1) + 'px');
+      }
+      if(spot){
+        spot.style.setProperty('--lx', cur.lx.toFixed(1) + '%');
+        spot.style.setProperty('--ly', cur.ly.toFixed(1) + '%');
+      }
+      if(bg){
+        bg.style.setProperty('--px', (cur.tx * 0.45).toFixed(1) + 'px');
+        bg.style.setProperty('--py', (cur.ty * 0.45).toFixed(1) + 'px');
+      }
+
+      if(diff > 0.04){
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = null;
+      }
     }
-    stage.addEventListener('pointerup', releaseDrag);
-    stage.addEventListener('pointercancel', releaseDrag);
+
+    function wake(){ if(!raf) raf = requestAnimationFrame(tick); }
+
+    /* Drag-to-orbit on 3D bust (desktop + touch) */
+    if(center){
+      center.addEventListener('pointerdown', function(e){
+        dragging = true;
+        dragX = e.clientX;
+        dragY = e.clientY;
+        center.setPointerCapture(e.pointerId);
+      });
+      center.addEventListener('pointermove', function(e){
+        if(!dragging) return;
+        var dx = clamp((e.clientX - dragX) / 5.5, -30, 30);
+        var dy = clamp((e.clientY - dragY) / 7, -18, 18);
+        target.ry = dx;
+        target.rx = -dy;
+        target.bx = dx * 0.7;
+        target.by = dy * 0.5;
+        target.tx = -dx * 1.1;
+        target.ty = -dy * 0.6;
+        wake();
+      });
+      function releaseDrag(){
+        if(!dragging) return;
+        dragging = false;
+        target.rx = 0; target.ry = 0; target.bx = 0; target.by = 0; target.tx = 0; target.ty = 0;
+        wake();
+      }
+      center.addEventListener('pointerup', releaseDrag);
+      center.addEventListener('pointercancel', releaseDrag);
+    }
+
+    /* Smooth cursor-follow across entire Hero (pointer fine) */
+    if(matchMedia('(pointer: fine)').matches){
+      hero.addEventListener('pointermove', function(e){
+        if(dragging) return;
+        var r = hero.getBoundingClientRect();
+        var nx = clamp((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5);
+        var ny = clamp((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5);
+        target.ry = nx * 28;      /* head turns left/right toward cursor */
+        target.rx = -ny * 18;     /* head tilts up/down toward cursor */
+        target.bx = nx * 22;      /* foreground bust glides subtly with cursor */
+        target.by = ny * 14;
+        target.tx = -nx * 36;     /* colossal letters shift opposite for deep 3D parallax */
+        target.ty = -ny * 18;
+        target.lx = 50 + nx * 36;
+        target.ly = 44 + ny * 28;
+        wake();
+      }, { passive: true });
+
+      hero.addEventListener('pointerleave', function(){
+        if(dragging) return;
+        target.rx = 0; target.ry = 0; target.bx = 0; target.by = 0;
+        target.tx = 0; target.ty = 0; target.lx = 50; target.ly = 44;
+        wake();
+      });
+    }
   }
 
   if(!matchMedia('(pointer: fine)').matches || reduced) return;
@@ -904,29 +986,6 @@ function initMotionPhysics(){
     card.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
     card.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
   }, { passive: true });
-
-  /* 3D Hero Character Cursor Tracking & Architectural Parallax */
-  var hero = $('#hero'), bg = $('#heroBackdrop');
-  if(hero && rig){
-    hero.addEventListener('pointermove', function(e){
-      if(dragging) return;
-      var r = hero.getBoundingClientRect();
-      var nx = (e.clientX - r.left) / r.width - 0.5;
-      var ny = (e.clientY - r.top) / r.height - 0.5;
-      rig.style.setProperty('--rx', (-ny * 12).toFixed(2) + 'deg');
-      rig.style.setProperty('--ry', (nx * 16).toFixed(2) + 'deg');
-      if(bg){
-        bg.style.setProperty('--px', (-nx * 18).toFixed(1) + 'px');
-        bg.style.setProperty('--py', (-ny * 12).toFixed(1) + 'px');
-      }
-    }, { passive: true });
-    hero.addEventListener('pointerleave', function(){
-      if(dragging) return;
-      rig.style.setProperty('--rx', '0deg');
-      rig.style.setProperty('--ry', '0deg');
-      if(bg){ bg.style.setProperty('--px', '0px'); bg.style.setProperty('--py', '0px'); }
-    });
-  }
 
   /* Magnetic buttons */
   $$('.magnetic').forEach(function(btn){

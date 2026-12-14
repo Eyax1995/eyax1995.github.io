@@ -134,107 +134,88 @@
 
 <main id="main" tabindex="-1">
 
-  <!-- ============ HERO ============ -->
+  <!-- ============ HERO: 3D Jack Portfolio Monolithic Stage ============ -->
   <section class="hero" id="hero">
     <div class="hero-backdrop" id="heroBackdrop" aria-hidden="true"></div>
-    <div class="hero-vignette" aria-hidden="true"></div>
+    <div class="hero-spotlight" id="heroSpotlight" aria-hidden="true"></div>
 
-    <div class="wrap">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="hero-eyebrow">
-            <span data-ar="تطوير الأعمال والقيادة التجارية" data-en="Business Development & Commercial Leadership">تطوير الأعمال والقيادة التجارية</span>
-            <span class="sep">·</span>
-            <span data-ar="نُبل وابتكار · جدة" data-en="Nubl & Ibtikar · Jeddah">نُبل وابتكار · جدة</span>
-          </p>
+    <div class="hero-stage-shell">
+      <!-- Top 2 corners -->
+      <div class="hero-top-meta">
+        <div class="meta-pill">
+          <span data-ar="تطوير الأعمال والقيادة التجارية" data-en="Business Development & Commercial Leadership">تطوير الأعمال والقيادة التجارية</span>
+          <span>·</span>
+          <strong data-ar="نُبل وابتكار · جدة" data-en="Nubl & Ibtikar · Jeddah">نُبل وابتكار · جدة</strong>
+        </div>
+        <div class="meta-live">
+          <i aria-hidden="true"></i>
+          <span class="num" id="jedClock">JED · KSA</span>
+        </div>
+      </div>
 
-          <h1 class="hero-title">
-            <span class="line-mask"><span class="line-in" data-ar="إياد المغيرة" data-en="Eyad Al-Mughira">إياد المغيرة</span></span>
-            <span class="line-mask"><span class="line-in accent-word" data-ar="استراتيجية تُترجم إلى أرقام." data-en="Strategy turned into numbers.">استراتيجية تُترجم إلى أرقام.</span></span>
-          </h1>
+      <!-- Centerpiece: Colossal Name Behind -> Giant Transparent 3D Bust -> Stroke Overlay In Front -->
+      <div class="jack-center" id="jackCenter" aria-label="Interactive 3D stylized cartoon bust of Eyad Al-Mughira">
+        <h1 class="jack-word back" id="jackWordBack" data-ar="إياد المغيرة" data-en="EYAD">إياد المغيرة</h1>
+        <div class="jack-ring" aria-hidden="true"></div>
 
-          <p class="hero-lead" data-ar="أكثر من اثنتي عشرة سنة في السوق السعودي والخليجي، وأقود حاليًا تطوير الأعمال في «نُبل وابتكار» بجدة: هيكلة الشراكات الاستراتيجية، دراسات الجدوى، بناء العلامات من الصفر، ونمو التجارة الإلكترونية." data-en="Twelve+ years across Saudi and GCC markets, currently driving business development at Nubl & Ibtikar in Jeddah — structuring strategic partnerships, feasibility studies, brand launches, and e-commerce growth.">أكثر من اثنتي عشرة سنة في السوق السعودي والخليجي، وأقود حاليًا تطوير الأعمال في «نُبل وابتكار» بجدة: هيكلة الشراكات الاستراتيجية، دراسات الجدوى، بناء العلامات من الصفر، ونمو التجارة الإلكترونية.</p>
+        <div class="jack-rig" id="jackRig">
+          <div class="jack-float">
+            <img class="jack-bust-img" id="jackBust" src="assets/img/3d/eyad-bust.png" alt="مجسم كرتوني ثلاثي الأبعاد لإياد المغيرة" data-alt-ar="مجسم كرتوني ثلاثي الأبعاد لإياد المغيرة" data-alt-en="3D stylized cartoon bust of Eyad Al-Mughira">
 
-          <div class="hero-cta">
-            <a class="btn primary magnetic" href="#work">
-              <span data-ar="استعرض دراسات الحالة" data-en="Explore Case Studies">استعرض دراسات الحالة</span>
-              <svg class="arrow arrow-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <a class="btn ghost magnetic" href="#contact" data-ar="تواصل لمناقشة فرصة" data-en="Start a Conversation">تواصل لمناقشة فرصة</a>
-          </div>
-
-          <div class="hero-ledger" aria-label="Key career highlights">
-            <div class="ledger-stat">
-              <strong class="num">12+</strong>
-              <span data-ar="سنة في قيادة التطوير والنمو التجاري" data-en="Years leading commercial growth">سنة في قيادة التطوير والنمو التجاري</span>
+            <div class="sat sat-1">
+              <i class="sat-dot" aria-hidden="true"></i>
+              <div>
+                <b data-ar="نُبل وابتكار" data-en="Nubl & Ibtikar">نُبل وابتكار</b>
+                <span data-ar="المقر الحالي · جدة" data-en="Current · Jeddah">المقر الحالي · جدة</span>
+              </div>
             </div>
-            <div class="ledger-stat">
-              <strong class="num">95%+</strong>
-              <span data-ar="نمو الطلبات والمبيعات الإلكترونية" data-en="E-commerce orders & sales growth">نمو الطلبات والمبيعات الإلكترونية</span>
-            </div>
-            <div class="ledger-stat">
-              <strong class="num">15+</strong>
-              <span data-ar="معرضًا وفعالية تجارية كبرى" data-en="Major Saudi exhibitions led">معرضًا وفعالية تجارية كبرى</span>
+
+            <div class="sat sat-2">
+              <i class="sat-dot" aria-hidden="true"></i>
+              <div>
+                <b class="num">83% → 42%</b>
+                <span data-ar="هيكلة نقطة التعادل" data-en="Break-Even Engineered">هيكلة نقطة التعادل</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="hero-stage">
-          <div class="avatar-stage" id="avatarStage" aria-label="Interactive 3D stylized character of Eyad Al-Mughira">
-            <div class="avatar-glow" aria-hidden="true"></div>
-            <div class="avatar-orbit" aria-hidden="true"></div>
+        <span class="jack-word front-stroke" id="jackWordFront" aria-hidden="true" data-ar="إياد المغيرة" data-en="EYAD">إياد المغيرة</span>
+        <span class="cursor-cue" data-ar="حرّك المؤشر أو اسحب المجسم ليتبعك ثلاثيًا" data-en="Move cursor or drag bust to rotate in 3D">حرّك المؤشر أو اسحب المجسم ليتبعك ثلاثيًا</span>
+      </div>
 
-            <div class="avatar-rig" id="avatarRig">
-              <div class="avatar-float">
-                <div class="avatar-figure">
-                  <img class="avatar-img active" data-pose="growth" src="assets/img/3d/eyad-growth.jpg" alt="مجسم ثلاثي الأبعاد لإياد المغيرة — النمو التجاري" data-alt-ar="مجسم ثلاثي الأبعاد لشخصية إياد المغيرة — النمو التجاري" data-alt-en="3D stylized character of Eyad Al-Mughira — Commercial Growth">
-                  <img class="avatar-img" data-pose="strategy" src="assets/img/3d/eyad-strategy.jpg" alt="مجسم ثلاثي الأبعاد لإياد المغيرة — الاستراتيجية والشراكات" data-alt-ar="مجسم ثلاثي الأبعاد لشخصية إياد المغيرة — الاستراتيجية والشراكات" data-alt-en="3D stylized character of Eyad Al-Mughira — Strategy & Partnerships">
-                  <img class="avatar-img" data-pose="connect" src="assets/img/3d/eyad-connect.jpg" alt="مجسم ثلاثي الأبعاد لإياد المغيرة — تواصل مباشر" data-alt-ar="مجسم ثلاثي الأبعاد لشخصية إياد المغيرة — تواصل مباشر" data-alt-en="3D stylized character of Eyad Al-Mughira — Direct Connect">
-                </div>
-
-                <div class="sat sat-1">
-                  <i class="sat-dot" aria-hidden="true"></i>
-                  <div>
-                    <b data-ar="نُبل وابتكار" data-en="Nubl & Ibtikar">نُبل وابتكار</b>
-                    <span data-ar="المقر الحالي · جدة" data-en="Current · Jeddah">المقر الحالي · جدة</span>
-                  </div>
-                </div>
-
-                <div class="sat sat-2">
-                  <i class="sat-dot" aria-hidden="true"></i>
-                  <div>
-                    <b class="num">1,500+ SKUs</b>
-                    <span data-ar="إدارة تجارة إلكترونية" data-en="E-Commerce Scale">إدارة تجارة إلكترونية</span>
-                  </div>
-                </div>
-
-                <div class="sat sat-3">
-                  <i class="sat-dot" aria-hidden="true"></i>
-                  <div>
-                    <b class="num">83% → 42%</b>
-                    <span data-ar="هيكلة نقطة التعادل" data-en="Break-Even Engineered">هيكلة نقطة التعادل</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+      <!-- Bottom Executive Bar -->
+      <div class="hero-bottom-bar">
+        <div class="hero-pitch">
+          <p class="hero-tagline">
+            <strong data-ar="استراتيجية تُترجم إلى أرقام." data-en="Strategy turned into numbers.">استراتيجية تُترجم إلى أرقام.</strong>
+            <span data-ar=" 12+ سنة في الشراكات، دراسات الجدوى، بناء العلامات، والتجارة الإلكترونية في السوق السعودي." data-en=" 12+ years in partnerships, feasibility studies, brand launches & e-commerce across KSA."> 12+ سنة في الشراكات، دراسات الجدوى، بناء العلامات، والتجارة الإلكترونية في السوق السعودي.</span>
+          </p>
+          <div class="hero-cta">
+            <a class="btn primary magnetic" href="#work">
+              <span data-ar="دراسات الحالة" data-en="Case Studies">دراسات الحالة</span>
+              <svg class="arrow arrow-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn ghost magnetic" href="#contact" data-ar="تواصل معي" data-en="Get in Touch">تواصل معي</a>
           </div>
+        </div>
 
-          <div class="pose-controls">
-            <div class="pose-bar" role="group" aria-label="Switch 3D character pose">
-              <button class="pose-btn active" type="button" data-pose="growth"><i>01</i><span data-ar="النمو" data-en="Growth">النمو</span></button>
-              <button class="pose-btn" type="button" data-pose="strategy"><i>02</i><span data-ar="الاستراتيجية" data-en="Strategy">الاستراتيجية</span></button>
-              <button class="pose-btn" type="button" data-pose="connect"><i>03</i><span data-ar="تواصل" data-en="Connect">تواصل</span></button>
-            </div>
-            <span class="pose-hint" data-ar="حرّك المؤشر أو اسحب المجسم للتفاعل ثلاثي الأبعاد" data-en="Move pointer or drag character to tilt in 3D">حرّك المؤشر أو اسحب المجسم للتفاعل ثلاثي الأبعاد</span>
+        <div class="hero-ledger" aria-label="Key career highlights">
+          <div class="ledger-stat">
+            <strong class="num">12+</strong>
+            <span data-ar="سنة قيادة تجارية" data-en="Years commercial">سنة قيادة تجارية</span>
+          </div>
+          <div class="ledger-stat">
+            <strong class="num">95%+</strong>
+            <span data-ar="نمو المبيعات" data-en="Sales growth">نمو المبيعات</span>
+          </div>
+          <div class="ledger-stat">
+            <strong class="num">1,500+</strong>
+            <span data-ar="صنف مُدار" data-en="SKUs scaled">صنف مُدار</span>
           </div>
         </div>
       </div>
     </div>
-
-    <a class="scroll-cue" href="#proof" aria-label="Scroll to impact numbers">
-      <span data-ar="استمر للاستكشاف" data-en="Scroll">استمر للاستكشاف</span>
-      <i></i>
-    </a>
   </section>
 
   <!-- ============ VERIFIED IMPACT ============ -->

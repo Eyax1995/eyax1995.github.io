@@ -388,219 +388,193 @@ main { position: relative; z-index: 2; }
 :root[dir="rtl"] svg.arrow-dir { transform: scaleX(-1); }
 
 /* ==========================================================================
-   HERO: Architectural Spatial Executive Stage
+   HERO: 3D Jack Portfolio Monolithic Stage
+   Colossal Display Type Behind -> Giant Transparent 3D Bust -> Stroke Overlay -> 4-Corner Editorial UI
    ========================================================================== */
 .hero {
   position: relative;
   min-height: 100svh;
-  display: flex; align-items: center;
-  padding-top: clamp(96px, 11vw, 136px);
-  padding-bottom: clamp(56px, 7vw, 88px);
+  display: grid;
+  grid-template-rows: 1fr;
+  padding-top: clamp(78px, 8vw, 96px);
+  padding-bottom: clamp(24px, 3vw, 38px);
   overflow: hidden;
+  background: #08090B;
 }
+
 .hero-backdrop {
   position: absolute; inset: -4%; z-index: 0; pointer-events: none;
   background-image: url("img/hero-backdrop.jpg");
   background-size: cover;
   background-position: center 42%;
-  opacity: 0.44;
+  opacity: 0.22;
   transform: scale(1.04) translate3d(var(--px, 0px), var(--py, 0px), 0);
-  transition: transform 0.6s var(--ease-smooth);
   will-change: transform;
 }
-.hero-vignette {
+
+/* Interactive cursor-following studio key light behind the 3D bust */
+.hero-spotlight {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(10, 11, 13, 0.84) 0%, rgba(10, 11, 13, 0.46) 36%, rgba(10, 11, 13, 0.72) 76%, var(--bg) 100%),
-    radial-gradient(ellipse 90% 80% at 50% 42%, rgba(10, 11, 13, 0.08) 0%, rgba(10, 11, 13, 0.86) 100%);
+    radial-gradient(620px circle at var(--lx, 50%) var(--ly, 44%), rgba(212, 175, 122, 0.22), rgba(212, 175, 122, 0.05) 42%, transparent 72%),
+    radial-gradient(ellipse 95% 85% at 50% 48%, transparent 32%, rgba(8, 9, 11, 0.92) 100%),
+    linear-gradient(180deg, rgba(8, 9, 11, 0.72) 0%, transparent 24%, transparent 74%, var(--bg) 100%);
 }
 
-.hero-grid {
+.hero-stage-shell {
   position: relative; z-index: 2;
+  width: 100%; max-width: var(--maxw);
+  margin-inline: auto; padding-inline: var(--gut);
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: center;
-}
-@media (max-width: 960px) {
-  .hero-grid { grid-template-columns: 1fr; }
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100svh - clamp(102px, 11vw, 134px));
 }
 
-.hero-eyebrow {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
-  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.14em;
-  color: var(--gold); text-transform: uppercase;
-  margin-bottom: 22px;
+/* Top corner metadata bar */
+.hero-top-meta {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding-top: 8px;
+  position: relative; z-index: 8;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 0.8s var(--ease-expo) 0.12s, transform 0.8s var(--ease-expo) 0.12s;
 }
-:root[dir="rtl"] .hero-eyebrow { letter-spacing: 0.03em; text-transform: none; }
-.hero-eyebrow .sep { color: var(--ink-3); }
+body.ready .hero-top-meta { opacity: 1; transform: translateY(0); }
 
-.hero-title {
-  font-family: var(--font-display-ar); font-weight: 700;
-  font-size: clamp(38px, 4.9vw, 68px);
-  line-height: 1.15; color: var(--ink);
-  letter-spacing: -0.01em;
+.meta-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-2);
 }
-:root[lang="en"] .hero-title {
-  font-family: var(--font-display-en); font-weight: 600;
-  font-size: clamp(44px, 5.8vw, 84px);
-  line-height: 1; letter-spacing: -0.025em;
+:root[dir="rtl"] .meta-pill { letter-spacing: 0.02em; text-transform: none; font-size: 12.5px; }
+.meta-pill strong { color: var(--gold-bright); font-weight: 500; }
+.meta-live {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 13px; border-radius: 999px;
+  background: rgba(20, 22, 27, 0.72); backdrop-filter: blur(12px);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-2);
 }
-.hero-title .line-mask {
-  display: block; overflow: hidden; padding-bottom: 0.08em;
+.meta-live i {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--sage);
+  box-shadow: 0 0 10px var(--sage);
 }
-.hero-title .line-in {
-  display: block;
-  transform: translateY(105%);
-  transition: transform 1.05s var(--ease-expo);
-}
-body.ready .hero-title .line-in { transform: translateY(0); }
-body.ready .hero-title .line-mask:nth-child(2) .line-in { transition-delay: 110ms; }
-.hero-title .accent-word {
-  color: var(--gold-bright);
-  font-style: italic;
-}
-:root[dir="rtl"] .hero-title .accent-word { font-style: normal; }
-
-.hero-lead {
-  margin-top: 20px;
-  font-size: clamp(15.5px, 1.2vw, 18.5px);
-  color: var(--ink-2);
-  max-width: 48ch;
-  line-height: 1.65;
-  opacity: 0; transform: translateY(18px);
-  transition: opacity 0.9s var(--ease-expo) 0.24s, transform 0.9s var(--ease-expo) 0.24s;
-}
-body.ready .hero-lead { opacity: 1; transform: translateY(0); }
-
-.hero-cta {
-  margin-top: 28px;
-  display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
-  opacity: 0; transform: translateY(18px);
-  transition: opacity 0.9s var(--ease-expo) 0.36s, transform 0.9s var(--ease-expo) 0.36s;
-}
-body.ready .hero-cta { opacity: 1; transform: translateY(0); }
-
-.hero-ledger {
-  margin-top: 34px; padding-top: 22px;
-  border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
-  opacity: 0; transform: translateY(18px);
-  transition: opacity 0.9s var(--ease-expo) 0.48s, transform 0.9s var(--ease-expo) 0.48s;
-}
-body.ready .hero-ledger { opacity: 1; transform: translateY(0); }
-@media (max-width: 560px) {
-  .hero-ledger { grid-template-columns: 1fr 1fr; }
-}
-.ledger-stat strong {
-  display: block; font-family: var(--font-display-ar); font-weight: 700;
-  font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; color: var(--ink);
-}
-:root[lang="en"] .ledger-stat strong { font-family: var(--font-sans-en); letter-spacing: -0.03em; }
-.ledger-stat span {
-  display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-2); line-height: 1.45;
+@media (max-width: 640px) {
+  .hero-top-meta { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 
-/* Interactive 3D Stylized Character Stage */
-.hero-stage {
-  perspective: 1200px;
-  display: flex; flex-direction: column; align-items: center; gap: 18px;
-  opacity: 0; transform: translateY(24px) scale(0.96);
-  transition: opacity 1.1s var(--ease-expo) 0.24s, transform 1.1s var(--ease-expo) 0.24s;
-}
-body.ready .hero-stage { opacity: 1; transform: translateY(0) scale(1); }
-
-.avatar-stage {
+/* Centerpiece Sandwich: Giant Type Behind -> 3D Transparent Bust -> Outline Stroke In Front */
+.jack-center {
   position: relative;
-  width: min(100%, 450px);
-  aspect-ratio: 3 / 3.85;
   display: grid; place-items: center;
+  min-height: clamp(360px, 58vh, 620px);
+  perspective: 1400px;
   cursor: grab;
   user-select: none;
-  touch-action: pan-y;
 }
-.avatar-stage:active { cursor: grabbing; }
+.jack-center:active { cursor: grabbing; }
 
-/* Architectural 3D orbital gold halo behind the 3D character */
-.avatar-orbit {
+/* Colossal Background Display Typography (passes BEHIND the 3D cartoon head) */
+.jack-word {
   position: absolute;
-  width: 86%; aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid rgba(212, 175, 122, 0.24);
-  box-shadow: 0 0 60px rgba(212, 175, 122, 0.12), inset 0 0 40px rgba(212, 175, 122, 0.06);
-  transform: rotateX(72deg) rotateZ(0deg) translateZ(-40px);
-  animation: orbitSpin 22s linear infinite;
+  inset-inline: -4vw;
+  top: 50%;
+  transform: translate3d(var(--tx, 0px), calc(-52% + var(--ty, 0px)), 0);
+  text-align: center;
   pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--font-display-ar);
+  font-weight: 700;
+  font-size: clamp(64px, 14.2vw, 220px);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  will-change: transform;
 }
-.avatar-orbit::after {
+:root[lang="en"] .jack-word {
+  font-family: var(--font-sans-en);
+  font-weight: 700;
+  font-size: clamp(72px, 16vw, 248px);
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+}
+.jack-word.back {
+  z-index: 2;
+  color: #EAE4D9;
+  text-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  transition: opacity 1s var(--ease-expo) 0.16s;
+}
+body.ready .jack-word.back { opacity: 0.94; }
+
+.jack-word.front-stroke {
+  z-index: 5;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(212, 175, 122, 0.44);
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-expo) 0.34s;
+}
+body.ready .jack-word.front-stroke { opacity: 0.85; }
+
+/* Subtle brushed-gold orbital ring behind the bust */
+.jack-ring {
+  position: absolute; z-index: 3; pointer-events: none;
+  width: clamp(290px, 40vw, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 122, 0.2);
+  box-shadow: inset 0 0 60px rgba(212, 175, 122, 0.06);
+  transform: rotateX(70deg) rotateZ(0deg);
+  animation: jackOrbit 26s linear infinite;
+}
+.jack-ring::after {
   content: ""; position: absolute; top: -4px; left: 50%;
   width: 8px; height: 8px; border-radius: 50%;
-  background: var(--gold-bright);
-  box-shadow: 0 0 14px var(--gold-bright);
+  background: var(--gold-bright); box-shadow: 0 0 16px var(--gold-bright);
 }
-@keyframes orbitSpin {
-  from { transform: rotateX(72deg) rotateZ(0deg) translateZ(-40px); }
-  to   { transform: rotateX(72deg) rotateZ(360deg) translateZ(-40px); }
-}
-
-.avatar-glow {
-  position: absolute; inset: 8% 6% 4%;
-  border-radius: 50%;
-  background:
-    radial-gradient(52% 48% at 50% 42%, rgba(212, 175, 122, 0.22) 0%, rgba(212, 175, 122, 0.05) 52%, transparent 76%),
-    radial-gradient(60% 24% at 50% 94%, rgba(212, 175, 122, 0.34) 0%, transparent 72%);
-  filter: blur(18px);
-  pointer-events: none;
+@keyframes jackOrbit {
+  from { transform: rotateX(70deg) rotateZ(0deg); }
+  to   { transform: rotateX(70deg) rotateZ(360deg); }
 }
 
-.avatar-rig {
-  position: relative; width: 100%; height: 100%;
+/* The Monumental Transparent 3D Cartoon Bust Rig */
+.jack-rig {
+  position: relative; z-index: 4;
+  width: clamp(290px, 42vh, 470px);
   transform-style: preserve-3d;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.22s var(--ease-smooth);
+  transform: translate3d(var(--bx, 0px), var(--by, 0px), 40px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--bs, 1));
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.95s var(--ease-expo) 0.22s;
 }
-.avatar-rig.flipping {
-  transition: transform 0.45s var(--ease-expo);
-}
+body.ready .jack-rig { opacity: 1; }
 
-.avatar-float {
-  position: relative; width: 100%; height: 100%;
+.jack-float {
+  position: relative;
   transform-style: preserve-3d;
-  animation: avatarFloat 5.6s var(--ease-smooth) infinite alternate;
+  animation: jackFloat 5.2s var(--ease-smooth) infinite alternate;
 }
-@keyframes avatarFloat {
+@keyframes jackFloat {
   0%   { transform: translateY(0px); }
-  100% { transform: translateY(-10px); }
+  100% { transform: translateY(-12px); }
 }
 
-.avatar-figure {
-  position: relative; width: 100%; height: 100%;
-  border-radius: 30px; overflow: hidden;
-  /* Soft radial feather mask melts the obsidian studio background seamlessly into the page */
-  mask-image: radial-gradient(ellipse 84% 88% at 50% 48%, #000 56%, rgba(0,0,0,0.65) 78%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 84% 88% at 50% 48%, #000 56%, rgba(0,0,0,0.65) 78%, transparent 100%);
-}
-.avatar-img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: 50% 16%;
-  opacity: 0; transform: scale(0.95);
-  transition: opacity 0.48s var(--ease-expo), transform 0.55s var(--ease-expo);
+.jack-bust-img {
+  width: 100%; height: auto;
+  display: block;
+  filter: drop-shadow(var(--sx, 0px) var(--sy, 26px) 38px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 36px rgba(212, 175, 122, 0.12));
   pointer-events: none;
-}
-.avatar-img.active {
-  opacity: 1; transform: scale(1);
+  will-change: filter;
 }
 
-/* Floating 3D Depth Satellites */
+/* Floating 3D Depth Satellites orbiting the bust */
 .sat {
-  position: absolute; z-index: 5;
+  position: absolute; z-index: 6;
   display: inline-flex; align-items: center; gap: 9px;
   padding: 9px 14px; border-radius: 14px;
-  background: rgba(16, 18, 23, 0.78);
+  background: rgba(15, 17, 22, 0.8);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(212, 175, 122, 0.26);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
   pointer-events: none;
   white-space: nowrap;
 }
@@ -612,46 +586,68 @@ body.ready .hero-stage { opacity: 1; transform: translateY(0) scale(1); }
 }
 .sat b { font-size: 12.5px; font-weight: 600; color: var(--ink); display: block; line-height: 1.2; }
 .sat span { font-size: 10.5px; color: var(--gold-bright); display: block; line-height: 1.2; margin-top: 2px; }
-
-.sat-1 { top: 8%; inset-inline-end: -4%; transform: translateZ(46px); }
-.sat-2 { top: 46%; inset-inline-start: -6%; transform: translateZ(56px); }
-.sat-3 { bottom: 10%; inset-inline-end: -2%; transform: translateZ(40px); }
-@media (max-width: 600px) {
-  .sat-1 { top: 4%; inset-inline-end: 2%; }
-  .sat-2 { display: none; }
-  .sat-3 { bottom: 6%; inset-inline-end: 2%; }
+.sat-1 { top: 14%; inset-inline-end: -22%; transform: translateZ(70px); }
+.sat-2 { bottom: 18%; inset-inline-start: -24%; transform: translateZ(85px); }
+@media (max-width: 900px) {
+  .sat-1 { top: 6%; inset-inline-end: -6%; }
+  .sat-2 { bottom: 8%; inset-inline-start: -6%; }
+}
+@media (max-width: 580px) {
+  .sat-1, .sat-2 { display: none; }
 }
 
-/* Interactive 3D Pose Switcher */
-.pose-controls {
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  z-index: 4;
+/* Bottom Executive Bar (Split Start CTA & End Proof Ledger) */
+.hero-bottom-bar {
+  position: relative; z-index: 8;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px 40px;
+  align-items: end;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 0.9s var(--ease-expo) 0.36s, transform 0.9s var(--ease-expo) 0.36s;
 }
-.pose-bar {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px; border-radius: 999px;
-  background: rgba(18, 20, 25, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--line-strong);
+body.ready .hero-bottom-bar { opacity: 1; transform: translateY(0); }
+@media (max-width: 880px) {
+  .hero-bottom-bar { grid-template-columns: 1fr; gap: 18px; }
 }
-.pose-btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 8px 15px; border-radius: 999px;
-  background: transparent; border: 1px solid transparent;
-  color: var(--ink-2); font-size: 12.5px; font-weight: 500; cursor: pointer;
-  transition: all 0.3s var(--ease-expo);
+
+.hero-pitch {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px;
 }
-.pose-btn i { font-style: normal; font-family: var(--font-mono); font-size: 10.5px; color: var(--gold); }
-.pose-btn:hover { color: var(--ink); }
-.pose-btn.active {
-  background: var(--gold-dim);
-  border-color: var(--gold-line);
-  color: var(--gold-bright);
+.hero-tagline {
+  font-size: clamp(14.5px, 1.1vw, 16.5px);
+  color: var(--ink-2);
+  max-width: 40ch;
+  line-height: 1.58;
 }
-.pose-hint {
+.hero-tagline strong { color: var(--ink); font-weight: 600; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-cta .btn { padding: 11px 22px; font-size: 13.5px; }
+
+.hero-ledger {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  justify-items: end;
+}
+@media (max-width: 880px) { .hero-ledger { justify-items: start; } }
+.ledger-stat { text-align: end; }
+@media (max-width: 880px) { .ledger-stat { text-align: start; } }
+.ledger-stat strong {
+  display: block; font-family: var(--font-display-ar); font-weight: 700;
+  font-size: clamp(20px, 2vw, 28px); line-height: 1.05; color: var(--ink);
+}
+:root[lang="en"] .ledger-stat strong { font-family: var(--font-sans-en); letter-spacing: -0.03em; }
+.ledger-stat span {
+  display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink-3);
+}
+
+.cursor-cue {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 7;
   font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em; pointer-events: none; white-space: nowrap;
 }
+@media (max-width: 960px) { .cursor-cue { display: none; } }
 
 /* Scroll Cue */
 .scroll-cue {
