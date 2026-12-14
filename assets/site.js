@@ -693,6 +693,7 @@ function applyLang(restartTw){
     : 'EYAX249® · Eyad Al-Mughira — Business Development & Commercial Leadership';
 
   if(holdApi) holdApi.repaint();
+  if(window.eyad3D && window.eyad3D.updateLayout) window.eyad3D.updateLayout();
   recalcOpenHeights();
   if(restartTw) startTypewriter();
   try{ localStorage.setItem('eyad-lang', lang); }catch(e){}
@@ -710,6 +711,7 @@ function showToast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
 }
+window.eyadShowToast = showToast;
 
 function copyEmail(){
   var email = 'eyax249@gmail.com';

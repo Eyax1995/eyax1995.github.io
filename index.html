@@ -59,16 +59,10 @@
 
 <a class="skip" href="#main" data-ar="تخطَّ إلى المحتوى" data-en="Skip to content">تخطَّ إلى المحتوى</a>
 
-<!-- ============ FIXED FULL-SCREEN MOUSE-SCRUBBED 3D CHARACTER BACKGROUND (z-index: 0) ============ -->
-<div class="bg-stage" id="bgStage" aria-hidden="true">
-  <div class="bg-scrub-rig" id="bgScrubRig">
-    <img class="bg-frame" id="frameLeft"  src="assets/img/3d/scrub-left.jpg"  alt="" decoding="async">
-    <img class="bg-frame" id="frameFront" src="assets/img/3d/scrub-front.jpg" alt="" decoding="async">
-    <img class="bg-frame" id="frameRight" src="assets/img/3d/scrub-right.jpg" alt="" decoding="async">
-    <!-- Optional MP4 hook (same exact SENSITIVITY=0.8 + onSeeked scrub engine if a custom MP4 is added) -->
-    <video id="bgVideo" muted playsinline preload="auto" aria-hidden="true"></video>
-  </div>
-  <div class="bg-scrim" id="bgScrim"></div>
+<!-- ============ FIXED FULL-SCREEN WEBGL2 3D VIDEO-GAME STAGE (z-index: 0) ============ -->
+<div class="bg-stage" id="bgStage">
+  <canvas id="webglStage" aria-label="Interactive 3D character of Eyad Al-Mughira — drag to orbit 360 degrees"></canvas>
+  <div class="bg-scrim" id="bgScrim" aria-hidden="true"></div>
 </div>
 
 <!-- ============ NAVBAR (fixed, z-index: 10) ============ -->
@@ -117,7 +111,7 @@
 <!-- ============ MAIN CONTENT (z-index: 1) ============ -->
 <main id="main" tabindex="-1">
 
-  <!-- HERO SECTION (exact h-screen Mainframe layout) -->
+  <!-- HERO SECTION (exact h-screen Mainframe layout over interactive WebGL 3D Character) -->
   <section class="mf-hero" id="hero">
     <div class="mf-hero-content">
       <!-- 1. Blurred intro label (filter: blur(4px), 2 lines separated by <br>) -->
@@ -154,8 +148,30 @@
       </div>
     </div>
 
+    <!-- Video-Game 3D Controls HUD Dock -->
+    <div class="game-hud" id="gameHud" aria-label="3D Character Controls">
+      <div class="hud-group" role="group" aria-label="Character animation stance">
+        <button class="hud-btn active" type="button" data-stance="growth" data-ar="النمو" data-en="Growth">النمو</button>
+        <button class="hud-btn" type="button" data-stance="strategy" data-ar="الاستراتيجية" data-en="Strategy">الاستراتيجية</button>
+        <button class="hud-btn" type="button" data-stance="wave" data-ar="تحية" data-en="Wave">تحية</button>
+      </div>
+      <span class="hud-sep" aria-hidden="true"></span>
+      <div class="hud-group" role="group" aria-label="Studio lighting theme">
+        <button class="hud-btn active" type="button" data-theme="studio" data-ar="استوديو" data-en="Studio">استوديو</button>
+        <button class="hud-btn" type="button" data-theme="cyber" data-ar="سايبر" data-en="Cyber">سايبر</button>
+        <button class="hud-btn" type="button" data-theme="gold" data-ar="ذهبي" data-en="Gold">ذهبي</button>
+      </div>
+      <span class="hud-sep" aria-hidden="true"></span>
+      <div class="hud-group" role="group" aria-label="Camera controls">
+        <button class="hud-btn" type="button" id="hudSpinBtn" title="360° Auto-Spin">360°</button>
+        <button class="hud-btn" type="button" id="hudZoomIn" aria-label="Zoom in">+</button>
+        <button class="hud-btn" type="button" id="hudZoomOut" aria-label="Zoom out">&minus;</button>
+        <button class="hud-btn" type="button" id="hudReset" aria-label="Reset camera">&#8634;</button>
+      </div>
+    </div>
+
     <a class="mf-scroll-hint" href="#proof" aria-label="Scroll to portfolio">
-      <span data-ar="حرّك المؤشر للتفاعل · مرّر للأسفل" data-en="Move mouse to scrub · Scroll to explore">حرّك المؤشر للتفاعل · مرّر للأسفل</span>
+      <span data-ar="اسحب المجسم 360° أو اضغط عليه · مرّر للأسفل" data-en="Drag 3D character 360° or click · Scroll down">اسحب المجسم 360° أو اضغط عليه · مرّر للأسفل</span>
     </a>
   </section>
 
@@ -353,5 +369,53 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/site.js"></script>
+<script type="module">
+import { mountEyad3D } from './assets/eyad-3d.js';
+
+const canvas = document.getElementById('webglStage');
+const api = mountEyad3D(canvas, {
+  onCharacterClick: () => {
+    const ar = document.documentElement.lang !== 'en';
+    if (window.eyadShowToast) {
+      window.eyadShowToast(ar ? 'أهلًا بك! اسحب المجسم 360° أو بدّل الوضعيات من الأسفل' : 'Welcome! Drag to orbit 360° or switch stances below');
+    }
+  }
+});
+
+if (api) {
+  window.eyad3D = api;
+
+  document.querySelectorAll('[data-stance]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-stance]').forEach((b) => b.classList.toggle('active', b === btn));
+      api.setStance(btn.getAttribute('data-stance'));
+    });
+  });
+
+  document.querySelectorAll('[data-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-theme]').forEach((b) => b.classList.toggle('active', b === btn));
+      api.setTheme(btn.getAttribute('data-theme'));
+    });
+  });
+
+  const spinBtn = document.getElementById('hudSpinBtn');
+  if (spinBtn) {
+    spinBtn.addEventListener('click', () => {
+      const spinning = api.toggleSpin();
+      spinBtn.classList.toggle('active', spinning);
+    });
+  }
+  const zIn = document.getElementById('hudZoomIn');
+  const zOut = document.getElementById('hudZoomOut');
+  const rst = document.getElementById('hudReset');
+  if (zIn) zIn.addEventListener('click', () => api.zoomBy(-0.65));
+  if (zOut) zOut.addEventListener('click', () => api.zoomBy(0.65));
+  if (rst) rst.addEventListener('click', () => {
+    api.resetCamera();
+    if (spinBtn) spinBtn.classList.remove('active');
+  });
+}
+</script>
 </body>
 </html>
