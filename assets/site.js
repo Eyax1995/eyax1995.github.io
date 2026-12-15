@@ -1,506 +1,680 @@
 /* ==========================================================================
-   EYAD · site engine
-   Plain vanilla JS. No framework, no build step.
+   EYAX249® · Mouse-Scrubbed 3D Character Hero + Executive Portfolio Engine
+   Implements exact Mainframe/A.R.I.A. mechanics:
+   - Horizontal mouse-scrub (SENSITIVITY = 0.8 + seek-queue gating for video + 3-angle 3D scrub)
+   - Typewriter engine (38ms/char, 600ms delay, blinking 2px cursor that hides when done)
+   - Action pills fade/slide reveal at 400ms (independent of typewriter)
+   - Full bilingual AR (RTL) <-> EN (LTR) + verified CV portfolio sections
    ========================================================================== */
 (function(){
 'use strict';
 
-/* ---------- tiny helpers ---------- */
-var $  = function(s,r){ return (r||document).querySelector(s); };
-var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
-var clamp = function(v,lo,hi){ return Math.min(hi,Math.max(lo,v)); };
-var smoothstep = function(p,e0,e1){
-  var t = clamp((p-e0)/(e1-e0),0,1);
-  return t*t*(3-2*t);
+var $  = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var clamp = function(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); };
+
+var GREETING = {
+  ar: 'سعيد بزيارتك. اثنتا عشرة سنة أحوّل الاستراتيجية إلى أرقام يُبنى عليها قرار. والآن، ما الذي نبنيه معًا؟',
+  en: 'Glad you stopped in. Good taste tends to find us. Now, what are we building?'
 };
-/* seeded generator, so "random" offsets are identical on every load */
-function rng(seed){
-  var s = seed>>>0;
-  return function(){ return (s = (s*1664525 + 1013904223)>>>0) / 4294967296; };
-}
-function seedOf(str){
-  var h = 2166136261;
-  for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h,16777619); }
-  return h>>>0;
-}
 
-/* ==========================================================================
-   CONTENT
-   Every viewer facing line here ships verbatim from the design package.
-   ========================================================================== */
-var C = {
-  proof:[
-    { fig:"12+",
-      label:{ar:"سنة في قيادة فرق تجارية",en:"Years leading commercial teams"},
-      src:{ar:"من 2017 حتى اليوم، اثنا عشر دورًا",en:"2017 to today, twelve roles"} },
-    { fig:"99%+",
-      label:{ar:"نمو حصة المنتجات السوقية أمام المنافسين",en:"Product market share growth against competitors"},
-      src:{ar:"حلول كير، عبر نون وأمازون وترينديول وسلة",en:"Hulul Care, across Noon, Amazon, Trendyol and Salla"} },
-    { fig:"1,500+",
-      label:{ar:"صنفًا يُدار تجاريًا",en:"Products managed commercially"},
-      src:{ar:"حلول كير، محفظة متعددة العلامات",en:"Hulul Care, multi brand portfolio"} },
-    { fig:"4,700+",
-      label:{ar:"جهة اتصال، و900+ نشاط تجاري",en:"Business contacts, 900+ active companies"},
-      src:{ar:"بُنيت في عقال، وموثقة في عرض EventX",en:"Built at Aqaal, documented in the EventX proposal"} },
-    { fig:"620",
-      label:{ar:"تعديلًا منشورًا على منصة تشغيل بنيتها في ثلاثة أشهر",en:"Shipped changes to an operating platform I built in three months"},
-      src:{ar:"سجل المستودع، 16 سبتمبر حتى 12 ديسمبر 2026",en:"Repository history, 16 Sep to 12 Dec 2026"} }
+var DATA = {
+  proof: [
+    { num: 12, suffix: '+', display: '12+',
+      label: { ar: 'سنة في قيادة التطوير والفرق التجارية', en: 'Years leading commercial teams & growth' },
+      src: { ar: 'اثنا عشر دورًا قياديًا وتشغيليًا في السوق السعودي', en: 'Twelve leadership & commercial roles in Saudi Arabia' } },
+    { num: 99, suffix: '%+', display: '99%+',
+      label: { ar: 'نمو الحصة السوقية للمنتجات أمام المنافسين', en: 'Product market share growth vs. competitors' },
+      src: { ar: 'حلول كير · عبر نون وأمازون وترينديول وسلة', en: 'Hulul Care · across Noon, Amazon, Trendyol & Salla' } },
+    { num: 1500, suffix: '+', display: '1,500+',
+      label: { ar: 'صنف ومنتج تحت الإدارة التجارية والتسويقية', en: 'SKUs managed across e-commerce marketplaces' },
+      src: { ar: 'حلول كير · محفظة متعددة العلامات مع نمو 95%+ في الطلبات', en: 'Hulul Care · multi-brand portfolio with 95%+ order growth' } },
+    { num: 4700, suffix: '+', display: '4,700+',
+      label: { ar: 'جهة اتصال تجارية و900+ نشاط فعّال', en: 'Business contacts & 900+ active companies' },
+      src: { ar: 'بُنيت في وكالة عقال وموثقة في شراكة EventX', en: 'Built at Aqaal Agency, documented in EventX partnership' } },
+    { num: 620, suffix: '', display: '620',
+      label: { ar: 'تعديلًا منشورًا على منصة تشغيل بنيتها في ثلاثة أشهر', en: 'Shipped changes to an operating platform I built in three months' },
+      src: { ar: 'سجل المستودع · 16 سبتمبر حتى 12 ديسمبر 2026', en: 'Repository history · 16 Sep to 12 Dec 2026' } }
   ],
 
-  doing:[
-    { img:"assets/img/doing-1.jpg",
-      alt:{ar:"إياد في مساحة عمل","en":"Eyad at work"},
-      h:{ar:"أفتح سوقًا.",en:"Open a market."},
-      p:{ar:"دراسات جدوى ونماذج مالية، والخطة التي تُبنى عليها.",en:"Feasibility, financial models, and the go to market plan that follows from them."} },
-    { img:"assets/img/doing-2.jpg",
-      alt:{ar:"إياد يقود فريقًا",en:"Eyad leading a team"},
-      h:{ar:"أبني الشراكة.",en:"Build the partnership."},
-      p:{ar:"هيكلة صفقات يكسب فيها الطرفان، ثم تشغيل أول تسعين يومًا.",en:"Structuring deals where both sides gain, then running the first ninety days."} },
-    { img:"assets/img/doing-3.jpg",
-      alt:{ar:"إياد في جلسة عمل",en:"Eyad in a working session"},
-      h:{ar:"أنمّي العلامة.",en:"Grow the brand."},
-      p:{ar:"هوية وقنوات، والمحرك التجاري الذي يحولهما إلى طلبات.",en:"Identity, channels, and the commercial engine that turns them into orders."} }
+  pillars: [
+    { idx: '01', img: 'assets/img/doing-1.jpg',
+      alt: { ar: 'إياد المغيرة في بيئة العمل', en: 'Eyad Al-Mughira in workspace' },
+      title: { ar: 'أفتح سوقًا.', en: 'Open a market.' },
+      desc: { ar: 'دراسات جدوى استثمارية، نماذج مالية بأربعة سيناريوهات، واستراتيجيات دخول السوق (GTM) القابلة للتنفيذ.', en: 'Investment feasibility studies, four-scenario financial models, and executable go-to-market plans.' } },
+    { idx: '02', img: 'assets/img/doing-2.jpg',
+      alt: { ar: 'إياد المغيرة يقود فريق عمل', en: 'Eyad Al-Mughira leading a team' },
+      title: { ar: 'أبني الشراكة.', en: 'Build the partnership.' },
+      desc: { ar: 'هيكلة صفقات B2B وشراكات تكاملية يكسب فيها الطرفان، ثم إدارة مؤشرات أول تسعين يومًا على الأرض.', en: 'Structuring win-win B2B deals and referral frameworks, then executing the first ninety days on the ground.' } },
+    { idx: '03', img: 'assets/img/doing-3.jpg',
+      alt: { ar: 'إياد المغيرة في جلسة قيادية', en: 'Eyad Al-Mughira executive portrait' },
+      title: { ar: 'أنمّي العلامة.', en: 'Grow the brand.' },
+      desc: { ar: 'تأسيس العلامات من الهوية والتغليف حتى قنوات التوزيع ومحركات التجارة الإلكترونية التي تحولها إلى مبيعات.', en: 'Building brands end-to-end — identity, packaging, distribution, and e-commerce engines that drive orders.' } }
   ],
 
-  cases:[
-    { org:{ar:"دراسة حالة",en:"Case study"}, yr:"2026", study:true,
-      name:{ar:"منصة تشغيل لوكالة تسويق في جدة · بُنيت من الصفر",en:"An operating platform for a Jeddah marketing agency · built from zero"},
-      beats:[
-        { h:{ar:"الوضع",en:"The situation"},
-          p:{ar:"وكالة تسويق ضمن مجموعة متعددة القطاعات، تعمل بين واتساب وجداول متفرقة وأدوات اشتراك لا تتحدث مع بعضها. لا مكان واحد يجيب: أين العميل الآن، ومن ينتظر قرار من، وكم حُصّل فعلًا.",
-             en:"A marketing agency inside a multi sector group, running on WhatsApp, scattered spreadsheets and subscription tools that did not talk to each other. Nowhere answered: where is this client now, who is waiting on whose decision, and what has actually been collected."} },
-        { h:{ar:"ما فعلتُه",en:"What I did"},
-          p:{ar:"قدتُ بناء منصة تشغيل كاملة بالذكاء الاصطناعي، وكتبتُ كل قاعدة عمل فيها بنفسي: من أول رسالة واتساب إلى عرض السعر الموقّع إلكترونيًا، والعقد، والفاتورة، والتحصيل، والمحتوى واعتماده ونشره على تسع منصات، وبوابات للعملاء والمناديب، ومحاسبة وموارد بشرية لكيانين، وجسور موقّعة مع منصات المجموعة الأخرى.",
-             en:"I led the build of a complete operating platform with AI, and wrote every business rule in it myself: from the first WhatsApp message to an e-signed quote, contract, invoice and collection, through content approval and publishing to nine platforms, client and sales rep portals, accounting and HR for two legal entities, and signed bridges to the group's other platforms."} },
-        { h:{ar:"ما خرج منها",en:"What came out"},
-          p:{ar:"نظام واحد يشغّل القطاع يوميًا لفريق بثمانية أدوار وصلاحيات، بدل أكثر من أداة اشتراك. كل قرار مالي يمر بتوقيع وسجل تدقيق، وكل رقم في التقارير محسوب من المستند لا مكتوب باليد.",
-             en:"One system running the sector every day, for a team with eight roles and permission levels, in place of several subscription tools. Every financial decision passes a signature and an audit log, and every report figure is computed from the source document, never typed in."} }
-      ],
-      figs:[
-        { v:"620", badge:"doc",
-          p:{ar:"تعديلًا منشورًا في 88 يومًا",en:"Changes shipped in 88 days"},
-          b:{ar:"موثّق",en:"Documented"} },
-        { v:"138", badge:"doc",
-          p:{ar:"وحدة برمجية · 89 للخادم و49 للواجهة",en:"Code modules · 89 server, 49 interface"},
-          b:{ar:"موثّق",en:"Documented"} },
-        { v:"49", badge:"doc",
-          p:{ar:"ترقية لقاعدة البيانات بلا توقف للخدمة",en:"Database upgrades with no downtime"},
-          b:{ar:"موثّق",en:"Documented"} },
-        { v:"24", badge:"doc",
-          p:{ar:"حزمة اختبار آلي تتجاوز ألف فحص",en:"Automated test suites, over a thousand checks"},
-          b:{ar:"موثّق",en:"Documented"} },
-        { v:"9", badge:"doc",
-          p:{ar:"منصات تواصل تُنشر عليها مباشرة",en:"Social platforms published to directly"},
-          b:{ar:"موثّق",en:"Documented"} },
-        { v:"84 / 110", badge:"doc",
-          p:{ar:"من العملاء المحتملين وصلوا عبر واتساب وسُجّلوا آليًا",en:"Leads arrived through WhatsApp and were logged automatically"},
-          b:{ar:"موثّق",en:"Documented"} }
+  caps: [
+    { group: { ar: 'تطوير الأعمال والاستراتيجية', en: 'Business Development & Strategy' },
+      items: [
+        { ar: 'الشراكات الاستراتيجية وهيكلة الصفقات', en: 'Strategic partnerships & deal structuring' },
+        { ar: 'دراسات الجدوى والنماذج المالية', en: 'Feasibility studies & financial modeling' },
+        { ar: 'استراتيجية دخول السوق (GTM)', en: 'Go-to-market (GTM) strategy' },
+        { ar: 'التوسع في القنوات والأسواق', en: 'Channel & market expansion' }
       ] },
-
-    { org:"Aqaal", yr:"2026", study:false,
-      name:{ar:"ليالي الرافدين · دراسة استثمارية متكاملة",en:"Rafidain Nights · Full investment study"},
-      beats:[
-        { h:{ar:"الوضع",en:"The situation"},
-          p:{ar:"مستثمر أراد إقامة حفل عراقي كبير في السعودية. الخطة استهدفت الجالية العراقية وحدها، وهي جمهور أصغر من أن يملأ حفلًا تجاريًا.",
-             en:"An investor wanted to stage a large Iraqi concert in Saudi Arabia. The plan targeted the Iraqi community alone, a crowd too small to fill a commercial show."} },
-        { h:{ar:"ما فعلتُه",en:"What I did"},
-          p:{ar:"أعدتُ تموضعه كإنتاج فني عراقي لجمهور عام. بنيتُ نموذجًا ماليًا بأربعة سيناريوهات مع تحليل حساسية، ورتّبتُ الفنانين المرشحين بتقييم موزون، وحسبتُ قمع التسويق كاملًا بتكلفته.",
-             en:"Repositioned it as mainstream Iraqi entertainment for a general audience. Built a four scenario financial model with sensitivity analysis, ranked candidate artists on a weighted score, and costed the full marketing funnel."} },
-        { h:{ar:"ما خرج منها",en:"What came out"},
-          p:{ar:"توصية بالمضي، مشروطة بنموذج شراكة نقل نقطة التعادل من 83% من التذاكر المباعة إلى 42%.",
-             en:"A conditional go, through a partnership structure that moved break even from 83% of tickets sold down to 42%."} }
-      ],
-      figs:[
-        { v:"83% → 42%", badge:"doc",
-          p:{ar:"نقطة التعادل بعد إعادة الهيكلة",en:"Break even after restructuring"},
-          b:{ar:"موثّق",en:"Documented"} },
-        { v:"4", badge:"doc",
-          p:{ar:"سيناريوهات مالية مع تحليل حساسية",en:"Financial scenarios with sensitivity analysis"},
-          b:{ar:"موثّق",en:"Documented"} },
-        { v:"89M", badge:"est",
-          p:{ar:"زائر فعاليات في السعودية 2025، رقم القطاع المرجعي",en:"Event visitors in Saudi Arabia in 2025, the sector reference figure"},
-          b:{ar:"تقديري",en:"Estimated"} }
+    { group: { ar: 'التجارة الإلكترونية والنمو', en: 'Commercial & E-Commerce Growth' },
+      items: [
+        { ar: 'إدارة نون، أمازون، ترينديول وسلة', en: 'Noon, Amazon, Trendyol & Salla operations' },
+        { ar: 'السلع الاستهلاكية (FMCG) والتجزئة', en: 'FMCG & retail expansion' },
+        { ar: 'إدارة المبيعات وتمكين الفرق', en: 'Sales management & enablement' },
+        { ar: 'جلب الوكالات والتوزيع الدولي', en: 'International agencies & distribution' }
       ] },
-
-    { org:"Aqaal", yr:"2026", study:false,
-      name:{ar:"شراكة EventX الاستراتيجية",en:"EventX · Strategic partnership"},
-      beats:[
-        { h:{ar:"الوضع",en:"The situation"},
-          p:{ar:"شركة فعاليات قوية في التنفيذ الميداني، لكن تسويقها وحضورها الرقمي متأخران عن قدرتها.",
-             en:"A strong events company whose on the ground delivery ran ahead of its marketing and digital presence."} },
-        { h:{ar:"ما فعلتُه",en:"What I did"},
-          p:{ar:"صممتُ شراكة تكمل ولا تنافس. هم ينفذون ميدانيًا، ونحن نتولى التسويق والهوية والمنصات، مع إطار إحالات متبادل عبر قاعدة 4,700 جهة اتصال، وأول تسعين يومًا بمؤشرات حقيقية.",
-             en:"Designed a partnership that complements instead of competing. They deliver on the ground, we handle marketing, identity and platforms, with a mutual referral framework across a 4,700 contact network and a first ninety days with real measures on it."} },
-        { h:{ar:"ما خرج منها",en:"What came out"},
-          p:{ar:"إطار B2B قابل للتنفيذ يفتح لكل طرف سوق الآخر بلا تكلفة استحواذ إضافية.",
-             en:"A working B2B framework that opens each side's market to the other at no extra acquisition cost."} }
+    { group: { ar: 'العلامة التجارية والتسويق', en: 'Brand & Performance Marketing' },
+      items: [
+        { ar: 'بناء العلامات التجارية من الصفر', en: 'Building brands from zero' },
+        { ar: 'الحملات الرقمية والإعلانات الممولة', en: 'Digital campaigns & paid media' },
+        { ar: 'إدارة المعارض والفعاليات الكبرى', en: 'Major expos & event leadership' },
+        { ar: 'تطبيقات الذكاء الاصطناعي في التسويق', en: 'AI workflows in marketing' }
       ] },
-
-    { org:"Al-Hattal", yr:"", study:false,
-      name:{ar:"أونو باك · علامة بُنيت من لا شيء",en:"Ono Pack · A brand built from nothing"},
-      beats:[
-        { h:{ar:"الوضع",en:"The situation"},
-          p:{ar:"شركة توزيع بلا علامة خاصة بها، وهوامش تعكس ذلك.",
-             en:"A distribution company with no brand of its own, and margins to match."} },
-        { h:{ar:"ما فعلتُه",en:"What I did"},
-          p:{ar:"بنيتُ العلامة من طرف إلى طرف، من الهوية إلى التغليف إلى التوزيع، وأدخلتُ ويلز الأردن وبرودكس تركيا السوق السعودي معها.",
-             en:"Built the brand end to end, identity through packaging into distribution, while bringing Wells of Jordan and Prodex of Turkey into the Saudi market alongside it."} },
-        { h:{ar:"ما خرج منها",en:"What came out"},
-          p:{ar:"علامة استهلاكية قائمة في السوق، ومحفظة اتسعت بثلاث وكالات دولية.",
-             en:"A live consumer brand, and a portfolio widened by three international agencies."} }
+    { group: { ar: 'القيادة والأدوات التحليلية', en: 'Leadership & Tooling' },
+      items: [
+        { ar: 'قيادة فرق متعددة التخصصات', en: 'Leading multidisciplinary teams' },
+        { ar: 'فحوصات رقمية ومقارنات معيارية', en: 'Digital audits & sector benchmarking' },
+        { ar: 'Adobe Creative Suite & Office المتقدم', en: 'Adobe Creative Suite & Advanced Office' },
+        { ar: 'لوحات مؤشرات الأداء (KPI Dashboards)', en: 'KPI dashboards & board reporting' }
+      ] },
+    { group: { ar: 'الأنظمة والأتمتة', en: 'Systems & Automation' },
+      items: [
+        { ar: 'بناء منصات التشغيل بالذكاء الاصطناعي', en: 'Building operating platforms with AI' },
+        { ar: 'أتمتة واتساب والمبيعات والتحصيل', en: 'WhatsApp, sales & collection automation' },
+        { ar: 'سير الاعتمادات والصلاحيات والتدقيق', en: 'Approval flows, permissions & audit trails' },
+        { ar: 'ربط المنصات ببعضها', en: 'Connecting platforms to each other' }
       ] }
   ],
 
-  roles:[
-    { when:{ar:"سبتمبر 2026 إلى الآن",en:"Sep 2026 to present"}, now:true,
-      role:{ar:"مدير قطاع التسويق",en:"Head of the Marketing Sector"},
-      org:{ar:"مجموعة تجارية متعددة القطاعات · جدة",en:"A multi sector business group · Jeddah"} },
-    { when:{ar:"سبتمبر 2026 إلى الآن",en:"Sep 2026 to present"}, now:true,
-      role:{ar:"مدير التطوير للقطاعات والكيان الأم",en:"Director of Development, all sectors and the parent company"},
-      org:{ar:"المجموعة نفسها · جدة",en:"The same group · Jeddah"} },
-    { when:{ar:"2026 حتى سبتمبر 2026",en:"2026 to Sep 2026"},
-      role:{ar:"مدير المشاريع والتطوير",en:"Projects & Development Manager"},
-      org:{ar:"وكالة عقال · تابعة لبولد براند · جدة",en:"Aqaal Agency · a Bold Brand company · Jeddah"} },
-    { when:{ar:"يونيو 2026 حتى سبتمبر 2026",en:"Jun 2026 to Sep 2026"},
-      role:{ar:"مدير التطوير",en:"Development Director"},
-      org:{ar:"بولد براند · السعودية",en:"Bold Brand · Saudi Arabia"} },
-    { when:{ar:"حتى مايو 2026",en:"Until May 2026"},
-      role:{ar:"مدير التسويق",en:"Marketing Director"},
-      org:{ar:"شركة حلول كير · جدة",en:"Hulul Care · Jeddah"} },
-    { when:{ar:"خبرة سابقة",en:"Previous"},
-      role:{ar:"مدير التسويق",en:"Marketing Manager"},
-      org:{ar:"شركة الحتال المحدودة · جدة",en:"Al-Hattal Co. Ltd. · Jeddah"} },
-    { when:{ar:"ديسمبر 2023 إلى مايو 2024",en:"Dec 2023 to May 2024"},
-      role:{ar:"مدير التسويق والمبيعات",en:"Sales & Marketing Manager"},
-      org:{ar:"وكالة وسمة التميز للإعلان · جدة",en:"Wasmat Al-Tamayuz Agency · Jeddah"} },
-    { when:{ar:"يناير 2022 إلى ديسمبر 2023",en:"Jan 2022 to Dec 2023"},
-      role:{ar:"مدير تنفيذي",en:"Executive Manager"},
-      org:{ar:"مؤسسة المسار التقني · الطائف",en:"Technical Path Est. · Taif"} },
-    { when:{ar:"يناير 2020 إلى ديسمبر 2021",en:"Jan 2020 to Dec 2021"},
-      role:{ar:"مدير التسويق والمبيعات",en:"Sales & Marketing Manager"},
-      org:{ar:"Art Marketing Agency · الطائف",en:"Art Marketing Agency · Taif"} },
-    { when:{ar:"نوفمبر 2018 إلى مايو 2021",en:"Nov 2018 to May 2021"},
-      role:{ar:"مدير الخدمات الإلكترونية",en:"E-Services Manager"},
-      org:{ar:"مؤسسة دفاتر (زاد) · الطائف",en:"Dfatir Est. (Zad) · Taif"} },
-    { when:{ar:"حتى نوفمبر 2018",en:"Until Nov 2018"},
-      role:{ar:"مسؤول مشتريات",en:"Procurement Officer"},
-      org:{ar:"مطاعم مودو · مجموعة الأحلام · جدة",en:"Modo Restaurants · Al-Ahlam Group · Jeddah"} },
-    { when:{ar:"أبريل 2017 إلى أكتوبر 2018",en:"Apr 2017 to Oct 2018"},
-      role:{ar:"سكرتير تنفيذي",en:"Executive Secretary"},
-      org:{ar:"مجموعة الأحلام القابضة · جدة",en:"Al-Ahlam Holding Group · Jeddah"} }
+  cases: [
+    { id: 'platform', tab: { ar: 'منصة التشغيل', en: 'Operating Platform' },
+      org: { ar: 'دراسة حالة · وكالة تسويق في جدة', en: 'Case study · A Jeddah marketing agency' }, yr: '2026',
+      title: { ar: 'منصة تشغيل لوكالة تسويق في جدة · بُنيت من الصفر في ثلاثة أشهر', en: 'An operating platform for a Jeddah marketing agency · built from zero in three months' },
+      beats: [
+        { h: { ar: 'التحدي التشغيلي', en: 'The Situation' },
+          p: { ar: 'وكالة تسويق ضمن مجموعة متعددة القطاعات، تعمل بين واتساب وجداول متفرقة وأدوات اشتراك لا تتحدث مع بعضها. لا مكان واحد يجيب: أين العميل الآن، ومن ينتظر قرار من، وكم حُصّل فعلًا.', en: 'A marketing agency inside a multi-sector group, running on WhatsApp, scattered spreadsheets and subscription tools that did not talk to each other. Nowhere answered: where is this client now, who is waiting on whose decision, and what has actually been collected.' } },
+        { h: { ar: 'الهيكلة والتنفيذ', en: 'What I Built' },
+          p: { ar: 'قدتُ بناء منصة تشغيل كاملة بالذكاء الاصطناعي، وكتبتُ كل قاعدة عمل فيها بنفسي: من أول رسالة واتساب إلى عرض السعر الموقّع إلكترونيًا، والعقد، والفاتورة، والتحصيل، والمحتوى واعتماده ونشره على تسع منصات، وبوابات للعملاء والمناديب، ومحاسبة وموارد بشرية لكيانين، وجسور موقّعة مع منصات المجموعة الأخرى.', en: 'I led the build of a complete operating platform with AI and wrote every business rule in it myself: from the first WhatsApp message to an e-signed quote, contract, invoice and collection, through content approval and publishing to nine platforms, client and sales-rep portals, accounting and HR for two legal entities, and signed bridges to the group’s other platforms.' } },
+        { h: { ar: 'الأثر والنتيجة', en: 'The Outcome' },
+          p: { ar: 'نظام واحد يشغّل القطاع يوميًا لفريق بثمانية أدوار وصلاحيات، بدل أكثر من أداة اشتراك. كل قرار مالي يمر بتوقيع وسجل تدقيق، وكل رقم في التقارير محسوب من المستند لا مكتوب باليد.', en: 'One system running the sector every day for a team with eight roles and permission levels, in place of several subscription tools. Every financial decision passes a signature and an audit log, and every report figure is computed from the source document, never typed in.' } }
+      ],
+      hasStudy: false,
+      figs: [
+        { v: '620', badge: 'doc', p: { ar: 'تعديلًا منشورًا في 88 يومًا', en: 'Changes shipped in 88 days' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '138', badge: 'doc', p: { ar: 'وحدة برمجية · 89 للخادم و49 للواجهة', en: 'Code modules · 89 server, 49 interface' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '49', badge: 'doc', p: { ar: 'ترقية لقاعدة البيانات بلا توقف للخدمة', en: 'Database upgrades with no downtime' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '24', badge: 'doc', p: { ar: 'حزمة اختبار آلي تتجاوز ألف فحص', en: 'Automated test suites, over a thousand checks' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '9', badge: 'doc', p: { ar: 'منصات تواصل تُنشر عليها مباشرة', en: 'Social platforms published to directly' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '84 / 110', badge: 'doc', p: { ar: 'من العملاء المحتملين وصلوا عبر واتساب وسُجّلوا آليًا', en: 'Leads arrived via WhatsApp and were logged automatically' }, b: { ar: 'موثّق', en: 'Documented' } }
+      ] },
+    { id: 'rafidain', tab: { ar: 'ليالي الرافدين', en: 'Rafidain Nights' },
+      org: { ar: 'وكالة عقال (Aqaal) · دراسة استثمارية', en: 'Aqaal Agency · Investment Study' }, yr: '2026',
+      title: { ar: 'ليالي الرافدين · تحويل فكرة حفل إلى قرار استثماري محسوب', en: 'Rafidain Nights · Turning a concert pitch into a bankable investment case' },
+      beats: [
+        { h: { ar: 'التحدي التجاري', en: 'The Situation' },
+          p: { ar: 'مستثمر أراد إقامة حفل فني عراقي كبير في السعودية، لكن الخطة الأولية استهدفت الجالية العراقية وحدها — شريحة أصغر من أن تغطي التكلفة التشغيلية لحفل تجاري ضخم.', en: 'An investor wanted to stage a major Iraqi concert in Saudi Arabia, but the initial plan targeted only the Iraqi diaspora — too narrow to sustain commercial scale.' } },
+        { h: { ar: 'الهيكلة والتنفيذ', en: 'What I Built' },
+          p: { ar: 'أعدتُ تموضع الحدث كإنتاج فني عربي/عراقي لجمهور عام. بنيتُ نموذجًا ماليًا بأربعة سيناريوهات مع تحليل حساسية، وتقييمًا موزونًا لاختيار الفنانين، وقمع تسويق متكامل بتكلفة استحواذ (CAC) محسوبة.', en: 'Repositioned it for a broad Saudi audience. Authored a 4-scenario financial model with sensitivity testing, weighted artist ranking, and full-funnel GTM with computed CAC.' } },
+        { h: { ar: 'الأثر والنتيجة', en: 'The Outcome' },
+          p: { ar: 'توصية استثمارية واضحة بالمضي، مشروطة بنموذج شراكة أعاد توزيع المخاطر وخفّض نقطة التعادل من 83% من التذاكر إلى 42% فقط.', en: 'Delivered a conditional-go board recommendation backed by a partnership structure that slashed break-even from 83% down to 42%.' } }
+      ],
+      hasStudy: true,
+      studyFigs: [
+        { v: '83% → 42%', badge: 'doc', p: { ar: 'انخفاض نقطة التعادل بعد إعادة هيكلة الشراكة', en: 'Break-even reduction after restructuring' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '4', badge: 'doc', p: { ar: 'سيناريوهات مالية متكاملة مع تحليل حساسية', en: 'Financial scenarios with sensitivity testing' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '89M', badge: 'est', p: { ar: 'زائر فعاليات في السعودية 2025 (رقم القطاع المرجعي)', en: 'Saudi event visitors 2025 (sector benchmark)' }, b: { ar: 'مرجعي', en: 'Benchmark' } }
+      ] },
+    { id: 'eventx', tab: { ar: 'شراكة EventX', en: 'EventX B2B' },
+      org: { ar: 'وكالة عقال · شراكة B2B استراتيجية', en: 'Aqaal Agency · B2B Partnership' }, yr: '2026',
+      title: { ar: 'شراكة EventX · فتح سوقين بلا تكلفة استحواذ إضافية', en: 'EventX · Opening two commercial pipelines at zero added CAC' },
+      beats: [
+        { h: { ar: 'التحدي التجاري', en: 'The Situation' },
+          p: { ar: 'شركة فعاليات قوية جدًا في التنفيذ الميداني، لكن تسويقها وحضورها الرقمي متأخران عن قدراتها الفعلية على الأرض.', en: 'A strong events execution company whose digital presence and marketing lagged behind its on-ground delivery.' } },
+        { h: { ar: 'الهيكلة والتنفيذ', en: 'What I Built' },
+          p: { ar: 'صممتُ شراكة تكاملية لا تنافسية: هم يتولون التنفيذ الميداني ونحن نقود التسويق والهوية والمنصات، مع إطار إحالات متبادل عبر قاعدة 4,700+ جهة اتصال و900+ نشاط تجاري.', en: 'Engineered a complementary partnership with a mutual-referral engine across 4,700+ contacts & 900+ businesses and 90-day KPIs.' } },
+        { h: { ar: 'الأثر والنتيجة', en: 'The Outcome' },
+          p: { ar: 'إطار عمل B2B جاهز للتنفيذ يتيح لكل طرف الوصول المباشر إلى عملاء الطرف الآخر بتكلفة استحواذ شبه صفرية.', en: 'An executable B2B alliance giving each partner direct access to the other’s enterprise base.' } }
+      ], hasStudy: false },
+    { id: 'onopack', tab: { ar: 'أونو باك والوكالات', en: 'Ono Pack & Agencies' },
+      org: { ar: 'شركة الحتال المحدودة · FMCG والتوزيع', en: 'Al-Hattal Co. Ltd. · FMCG & Distribution' }, yr: '2024–2025',
+      title: { ar: 'أونو باك · بناء علامة من الصفر وجلب وكالات دولية للسوق السعودي', en: 'Ono Pack · Launching a brand from zero & securing international agencies' },
+      beats: [
+        { h: { ar: 'التحدي التجاري', en: 'The Situation' },
+          p: { ar: 'شركة توزيع تعمل بهوامش محدودة لعدم امتلاكها علامة تجارية خاصة بها ترفع القيمة السوقية وتثبّت الولاء في نقاط البيع.', en: 'A distribution firm constrained by wholesale margins without an owned consumer brand.' } },
+        { h: { ar: 'الهيكلة والتنفيذ', en: 'What I Built' },
+          p: { ar: 'قدتُ تأسيس علامة «أونو باك» بالكامل من الهوية وتصميم العبوات حتى قنوات التوزيع، وبالتوازي استقطبتُ وكالتي ويلز (الأردن) وبرودكس (تركيا) للسوق السعودي.', en: 'Built Ono Pack end-to-end while securing Saudi distribution agencies for Wells (Jordan) and Prodex (Turkey).' } },
+        { h: { ar: 'الأثر والنتيجة', en: 'The Outcome' },
+          p: { ar: 'علامة استهلاكية قائمة ومنافسة في السوق، ومحفظة تجارية توسعت بثلاث وكالات دولية وقنوات توزيع جديدة.', en: 'A live Saudi consumer brand alongside an expanded international agency portfolio.' } }
+      ], hasStudy: false }
   ],
 
-  brands:[
-    { logo:"assets/img/brands/aqaal.svg", mark:"ع",
-      n:{ar:"وكالة عقال",en:"Aqaal"}, t:{ar:"وكالة إبداع وتسويق",en:"Creative & marketing agency"} },
-    { logo:"assets/img/brands/boldbrand.png", mark:"B",
-      n:{ar:"بولد براند",en:"Bold Brand"}, t:{ar:"إبداع وتسويق متكامل",en:"Integrated creative and marketing"} },
-    { logo:"assets/img/brands/hululcare.png", mark:"HC",
-      n:{ar:"حلول كير",en:"Hulul Care"}, t:{ar:"محفظة علامات متعددة",en:"Multi brand portfolio"} },
-    { mark:"OP", n:{ar:"أونو باك",en:"Ono Pack"}, t:{ar:"بنيتُها من الصفر",en:"Built from scratch"} },
-    { mark:"W", n:{ar:"ويلز · الأردن",en:"Wells · Jordan"}, t:{ar:"وكالة أدخلتُها السوق",en:"Agency I brought in"} },
-    { mark:"P", n:{ar:"برودكس · تركيا",en:"Prodex · Turkey"}, t:{ar:"وكالة أدخلتُها السوق",en:"Agency I brought in"} },
-    { logo:"assets/img/brands/aquasoft.png", mark:"A", plate:true,
-      n:{ar:"أكواسوفت",en:"Aquasoft"}, t:{ar:"عملت عليها",en:"Worked on"} },
-    { logo:"assets/img/brands/gracias.png", mark:"G",
-      n:{ar:"قراسياس",en:"Gracias"}, t:{ar:"عملت عليها",en:"Worked on"} },
-    { logo:"assets/img/brands/marigold.png", mark:"M",
-      n:{ar:"ماريقولد",en:"Marigold"}, t:{ar:"عملت عليها",en:"Worked on"} },
-    { logo:"assets/img/brands/mrm.png", mark:"M", plate:true,
-      n:{ar:"Mr.M",en:"Mr.M"}, t:{ar:"عملت عليها",en:"Worked on"} },
-    { logo:"assets/img/brands/biadalwaraq.png", mark:"ب", plate:true,
-      n:{ar:"بياض الورق",en:"Biad Alwaraq"}, t:{ar:"عملت عليها",en:"Worked on"} },
-    { logo:"assets/img/brands/cupak.png", mark:"ك",
-      n:{ar:"كوبك",en:"Cupak"}, t:{ar:"عملت عليها",en:"Worked on"} },
-    { logo:"assets/img/brands/predocare.png", mark:"P", plate:true,
-      n:{ar:"بريدو كير",en:"Predo Care"}, t:{ar:"عملت عليها",en:"Worked on"} },
-    { logo:"assets/img/brands/unopack.png", mark:"U",
-      n:{ar:"يونو باك",en:"Uno Pack"}, t:{ar:"عملت عليها",en:"Worked on"} }
+  archiveCats: [
+    { id: 'all', label: { ar: 'الكل (14)', en: 'All (14)' } },
+    { id: 'brand', label: { ar: 'الهوية والتصميم', en: 'Brand & Design' } },
+    { id: 'campaigns', label: { ar: 'الحملات والمحتوى', en: 'Campaigns & Content' } },
+    { id: 'ecom', label: { ar: 'التجارة والمنتجات', en: 'E-Commerce & Products' } },
+    { id: 'corp', label: { ar: 'أعمال الشركات', en: 'Corporate Archives' } }
   ],
 
-  expos:[
-    { y:"2016–2025", n:{ar:"معرض الموضة والجمال",en:"Beauty World Expo"}, r:{ar:"جدة · إدارة المشاركة الكاملة وتصميم منصات العرض",en:"Jeddah · Full participation management and booth design"} },
-    { y:"2025", n:{ar:"معرض لمسة ملكة بعيون حجازية",en:"Lamsat Malika Expo"}, r:{ar:"جدة · إدارة الحضور التسويقي",en:"Jeddah · Marketing presence"} },
-    { y:"2024", n:{ar:"معرض فابكس",en:"FABEX"}, r:{ar:"السعودية · تنظيم وإدارة مشاركة الشركة",en:"KSA · Company participation management"} },
-    { y:"2023–2025", n:{ar:"معرض جدة الدولي للزراعة والغذاء",en:"Jeddah Int'l Agriculture & Food Expo"}, r:{ar:"جدة · بناء شراكات مع الموردين والموزعين",en:"Jeddah · Supplier and distributor partnerships"} },
-    { y:"2024–2025", n:{ar:"المعرض التجاري الدولي",en:"International Trade Exhibition"}, r:{ar:"السعودية · تمثيل الشركات وبناء علاقات تجارية",en:"KSA · Company representation and business relations"} },
-    { y:"2023", n:{ar:"ذي أرينا الرياض",en:"The Arena Riyadh"}, r:{ar:"الرياض · المشاركة التسويقية وعرض المنتجات",en:"Riyadh · Marketing participation and product display"} },
-    { y:"2017 · 2023", n:{ar:"معرض جدة الدولي للكتاب",en:"Jeddah Int'l Book Fair"}, r:{ar:"جدة · المشاركة الإعلانية والخدمات التسويقية",en:"Jeddah · Advertising and marketing services"} },
-    { y:"2022", n:{ar:"معرض الشرق الأوسط للتعليم والتدريب",en:"Middle East Education & Training Expo"}, r:{ar:"الطائف · إدارة مشاركة المؤسسة",en:"Taif · Institutional participation management"} },
-    { y:"2017", n:{ar:"معرض فوديكس",en:"FOODEX"}, r:{ar:"السعودية · إدارة وتنسيق المشاركة",en:"KSA · Participation coordination"} },
-    { y:"2016", n:{ar:"مهرجان الورود بالطائف · الدورة الأولى",en:"Taif Rose Festival · 1st Edition"}, r:{ar:"الطائف · إدارة الفعاليات التسويقية المصاحبة",en:"Taif · Accompanying marketing activities"} }
+  archive: [
+    { cat: 'brand', n: { ar: 'الهوية التجارية', en: 'Brand identity' }, u: 'https://drive.google.com/drive/folders/1NtgPX6dfMFnA5v1QcJarhz4iybyu5z0c' },
+    { cat: 'campaigns', n: { ar: 'الحملات الإعلانية', en: 'Ad campaigns' }, u: 'https://drive.google.com/drive/folders/17SzHIVawDM9asnB89jkn0cenMN59DbpJ' },
+    { cat: 'campaigns', n: { ar: 'بوستات السوشيال ميديا', en: 'Social media posts' }, u: 'https://drive.google.com/drive/folders/1VH0CA2kMCdKGlSbahsnIguw3B1mJojvY' },
+    { cat: 'campaigns', n: { ar: 'أعمال المحتوى', en: 'Content work' }, u: 'https://drive.google.com/drive/folders/11t1bvbBIuG58LrZmKn8_Dx6y1pbhKIvA' },
+    { cat: 'campaigns', n: { ar: 'الموشن جرافيك', en: 'Motion graphics' }, u: 'https://drive.google.com/drive/folders/1KjvJbxdtb2EVDFaydisryRX2wFFxBTMt' },
+    { cat: 'brand', n: { ar: 'أعمال التصاميم', en: 'General design' }, u: 'https://drive.google.com/drive/folders/1K0Frls5Vy3XEaCM4uyOMj2borym4GbNe' },
+    { cat: 'brand', n: { ar: 'تصاميم المنيو', en: 'Menu design' }, u: 'https://drive.google.com/drive/folders/1S_kMXX2zJqAexgyDnktVp73iB4pc4jmc' },
+    { cat: 'campaigns', n: { ar: 'بوستات الذكاء الاصطناعي', en: 'AI marketing posts' }, u: 'https://drive.google.com/drive/folders/1yP5HqEwwPZCR5oCjx_Gqn2P18eIhFD5o' },
+    { cat: 'ecom', n: { ar: 'قائمة الأصناف', en: 'Product catalogues' }, u: 'https://drive.google.com/drive/folders/1pJoiRb6C7qiFYc7FU1BsKx8DVBrDF_he' },
+    { cat: 'ecom', n: { ar: 'تصوير المنتجات للمتاجر', en: 'Online product photography' }, u: 'https://drive.google.com/drive/folders/1hEb0D9Sog0hSA9NnB0OQrps0IgUP14dw' },
+    { cat: 'ecom', n: { ar: 'شهادات الأصناف', en: 'Product certificates' }, u: 'https://drive.google.com/drive/folders/1SDRNow8wNQr6SpMBIGvRKH6rr5enEqgN' },
+    { cat: 'corp', n: { ar: 'أعمال شركة الحتال', en: 'Al-Hattal portfolio' }, u: 'https://drive.google.com/drive/folders/1JPtpZPF18weRGTa-eetud6aek7AZvZ4c' },
+    { cat: 'corp', n: { ar: 'مودو ومجموعة الأحلام', en: 'Modo & Al-Ahlam' }, u: 'https://drive.google.com/drive/folders/1jaGyez1zSLCBLWPL1u309bmf1MvaXrBW' },
+    { cat: 'corp', n: { ar: 'مجلد دفاتر (زاد)', en: 'Dfatir (Zad) portfolio' }, u: 'https://drive.google.com/drive/folders/10WBOwJWSsIzHv_x1oyynBTNrDJl3gRlu' }
   ],
 
-  faq:[
-    { q:{ar:"هل هذه الأرقام حقيقية؟",en:"Are these numbers real?"},
-      a:{ar:"كل رقم هنا يذكر مصدره، وما لم أستطع التحقق منه لم أضعه. اطلب مني الدراسة خلف أي منها.",
-         en:"Every figure on this page names its source, and the ones I could not verify are not here. Ask me for the study behind any of them."} },
-    { q:{ar:"عملتَ في الوكالات والسلع الاستهلاكية والتجارة الإلكترونية. أيّها أنت؟",en:"You have worked across agencies, FMCG and e-commerce. Which are you?"},
-      a:{ar:"تجاري. القطاع يتغير، والعمل لا يتغير: اعثر على الفرصة، ابنِ الحالة، أغلقها، ثم ابنِ النظام الذي يشغّلها.",
-         en:"Commercial. The category changes, the job does not: find the opening, build the case, close it, then build the system that runs it."} },
-    { q:{ar:"هل بنيتَ المنصة بنفسك؟",en:"Did you build the platform yourself?"},
-      a:{ar:"صممتُها وأدرتُ بناءها بالذكاء الاصطناعي، وكل قاعدة عمل فيها قراري. لستُ مبرمجًا تقليديًا، وهذا بالضبط ما تغيّر: من يفهم العمل يستطيع الآن أن يبني نظامه.",
-         en:"I designed it and directed its build with AI, and every business rule in it is my decision. I am not a traditional programmer, and that is exactly what changed: the person who understands the business can now build its system."} },
-    { q:{ar:"هل أنت متاح الآن؟",en:"Are you available now?"},
-      a:{ar:"أقود حاليًا قطاع التسويق والتطوير في مجموعة بجدة. منفتح على الشراكات والاستشارات المختارة في النمو التجاري وبناء أنظمة التشغيل.",
-         en:"I currently lead marketing and development for a group in Jeddah. Open to selected partnerships and advisory work on commercial growth and operating systems."} },
-    { q:{ar:"عربي أم إنجليزي؟",en:"Arabic or English?"},
-      a:{ar:"العربية لغتي الأم، وإنجليزيتي متقدمة. المجلسان، والغرفتان.",
-         en:"Arabic is my first language and my English is advanced. Both boards, both rooms."} }
+  roles: [
+    { when: { ar: 'سبتمبر 2026 – الآن', en: 'Sep 2026 – Present' }, now: true, defaultOpen: true,
+      role: { ar: 'مدير قطاع التسويق', en: 'Head of the Marketing Sector' },
+      org: { ar: 'نُبل وابتكار · جدة', en: 'Nubl & Ibtikar · Jeddah' },
+      bullets: [
+        { ar: 'قيادة قطاع التسويق: المبيعات والعملاء والمحتوى والحملات والفريق.', en: 'Leading the marketing sector: sales, clients, content, campaigns and the team.' },
+        { ar: 'تصميم وقيادة بناء منصة التشغيل الكاملة للقطاع بالذكاء الاصطناعي خلال ثلاثة أشهر (620 تعديلًا منشورًا، 138 وحدة، 24 حزمة اختبار).', en: 'Designed and led the AI-assisted build of the sector’s full operating platform in three months (620 shipped changes, 138 modules, 24 test suites).' }
+      ] },
+    { when: { ar: 'سبتمبر 2026 – الآن', en: 'Sep 2026 – Present' }, now: true,
+      role: { ar: 'مدير التطوير للقطاعات والكيان الأم', en: 'Director of Development, all sectors & parent company' },
+      org: { ar: 'نُبل وابتكار · جدة', en: 'Nubl & Ibtikar · Jeddah' },
+      bullets: [
+        { ar: 'تطوير الأعمال والأنظمة على مستوى قطاعات المجموعة والكيان الأم.', en: 'Business and systems development across the group’s sectors and the parent company.' },
+        { ar: 'ربط منصات المجموعة بجسور موقّعة لاعتمادات الرئيس التنفيذي وطلبات الصرف وتوقيع العقود.', en: 'Connected the group’s platforms through signed bridges for CEO approvals, purchase requests and contract signing.' }
+      ] },
+    { when: { ar: '2026 – سبتمبر 2026', en: '2026 – Sep 2026' },
+      role: { ar: 'مدير المشاريع والتطوير', en: 'Projects & Development Manager' },
+      org: { ar: 'وكالة عقال (3qal.sa) — تابعة لبولد براند · جدة', en: 'Aqaal Agency (3qal.sa) — a Bold Brand company · Jeddah' },
+      bullets: [
+        { ar: 'قيادة تطوير الأعمال والاستراتيجية التجارية لوكالة إبداع وتسويق سعودية.', en: 'Lead business development and commercial strategy for a Saudi creative & marketing agency.' },
+        { ar: 'إعداد دراسة استثمارية متكاملة لمشروع ترفيهي كبير (4 سيناريوهات مالية، تحليل حساسية، قمع تسويق وCAC).', en: 'Authored a full investment feasibility study (4 scenarios, sensitivity testing, full-funnel CAC).' },
+        { ar: 'هيكلة شراكة استراتيجية B2B عبر قاعدة علاقات تضم 4,700+ جهة و900+ نشاط تجاري.', en: 'Structured a B2B strategic partnership leveraging a 4,700+ contact / 900+ business network.' }
+      ] },
+    { when: { ar: 'يونيو – سبتمبر 2026', en: 'Jun – Sep 2026' },
+      role: { ar: 'مدير التطوير', en: 'Development Director' },
+      org: { ar: 'بولد براند · السعودية', en: 'Bold Brand · Saudi Arabia' },
+      bullets: [
+        { ar: 'قيادة تطوير الشركة والمشاركة في تأسيس وكالة عقال كعلامة تابعة لبولد براند.', en: 'Leading company development and co-establishing Aqaal Agency as a Bold Brand subsidiary.' },
+        { ar: 'تنفيذ فحص رقمي شامل ومقارنة معيارية مع 14 جهة وخطة من 3 مراحل لمجلس إدارة عميل مؤسسي كبير.', en: 'Delivered a 14-organization digital audit & benchmark and a 3-phase board roadmap.' }
+      ] },
+    { when: { ar: 'حتى مايو 2026', en: 'Until May 2026' },
+      role: { ar: 'مدير التسويق', en: 'Marketing Director' },
+      org: { ar: 'شركة حلول كير · جدة', en: 'Hulul Care · Jeddah' },
+      bullets: [
+        { ar: 'إدارة أكثر من 1,500 صنف ومنتج على نون وترينديول وأمازون وسلة.', en: 'Managed 1,500+ SKUs across Noon, Trendyol, Amazon, and Salla.' },
+        { ar: 'نمو 95%+ في الطلبات والمبيعات ونمو تجاوز 99% في الحصة السوقية مقابل المنافسين.', en: 'Delivered 95%+ order/sales growth and 99%+ market share growth vs. competitors.' }
+      ] },
+    { when: { ar: 'خبرة قيادية', en: 'Leadership Role' },
+      role: { ar: 'مدير التسويق', en: 'Marketing Manager' },
+      org: { ar: 'شركة الحتال المحدودة · جدة', en: 'Al-Hattal Co. Ltd. · Jeddah' },
+      bullets: [
+        { ar: 'بناء علامة «أونو باك» الاستهلاكية من الصفر: هوية وتغليف وقنوات توزيع.', en: 'Built Ono Pack consumer brand from scratch: identity, packaging, and distribution.' },
+        { ar: 'جلب وكالتي ويلز (الأردن) وبرودكس (تركيا) للسوق السعودي وقيادة المعارض الكبرى.', en: 'Secured international distribution agencies (Wells Jordan & Prodex Turkey).' }
+      ] },
+    { when: { ar: 'ديسمبر 2023 – مايو 2024', en: 'Dec 2023 – May 2024' },
+      role: { ar: 'مدير التسويق والمبيعات', en: 'Sales & Marketing Manager' },
+      org: { ar: 'وكالة وسمة التميز للإعلان · جدة', en: 'Wasmat Al-Tamayuz Agency · Jeddah' },
+      bullets: [{ ar: 'إدارة شاملة للتسويق والمبيعات والحملات الرقمية وإدارة علاقات العملاء (CRM).', en: 'End-to-end sales, digital campaign strategy, and CRM management.' }] },
+    { when: { ar: 'يناير 2022 – ديسمبر 2023', en: 'Jan 2022 – Dec 2023' },
+      role: { ar: 'مدير تنفيذي', en: 'Executive Manager' },
+      org: { ar: 'مؤسسة المسار التقني · الطائف', en: 'Technical Path Est. · Taif' },
+      bullets: [{ ar: 'الإدارة التشغيلية والتسويقية وتمثيل المؤسسة في معرض الشرق الأوسط للتعليم 2022.', en: 'Operations & marketing leadership; represented at Middle East Education Expo 2022.' }] },
+    { when: { ar: 'يناير 2020 – ديسمبر 2021', en: 'Jan 2020 – Dec 2021' },
+      role: { ar: 'مدير التسويق والمبيعات', en: 'Sales & Marketing Manager' },
+      org: { ar: 'Art Marketing Agency · الطائف', en: 'Art Marketing Agency · Taif' },
+      bullets: [{ ar: 'قيادة قسم التسويق وبناء الحملات الإعلانية والإشراف على المندوبين.', en: 'Led marketing department, campaign execution, and sales supervision.' }] },
+    { when: { ar: 'نوفمبر 2018 – مايو 2021', en: 'Nov 2018 – May 2021' },
+      role: { ar: 'مدير الخدمات الإلكترونية', en: 'E-Services Manager' },
+      org: { ar: 'مؤسسة دفاتر (زاد) · الطائف', en: 'Dfatir Est. (Zad) · Taif' },
+      bullets: [{ ar: 'إدارة معالجة البيانات والأرشفة وتطوير مسارات الخدمات الإلكترونية.', en: 'Data processing, digital archiving, and e-services operations.' }] },
+    { when: { ar: 'حتى نوفمبر 2018', en: 'Until Nov 2018' },
+      role: { ar: 'مسؤول مشتريات', en: 'Procurement Officer' },
+      org: { ar: 'مطاعم مودو · مجموعة الأحلام · جدة', en: 'Modo Restaurants · Al-Ahlam Group · Jeddah' },
+      bullets: [{ ar: 'أوامر الشراء وإدارة سلاسل التوريد والمستودعات.', en: 'Purchase orders, supply chain, and warehouse operations.' }] },
+    { when: { ar: 'أبريل 2017 – أكتوبر 2018', en: 'Apr 2017 – Oct 2018' },
+      role: { ar: 'سكرتير تنفيذي', en: 'Executive Secretary' },
+      org: { ar: 'مجموعة الأحلام القابضة · جدة', en: 'Al-Ahlam Holding Group · Jeddah' },
+      bullets: [{ ar: 'الخطابات الرسمية والدعم التنفيذي والمشاركة في مهرجان الورود بالطائف (الدورة الأولى).', en: 'Executive support and 1st Taif Rose Festival participation.' }] }
   ],
 
-  caps:[
-    { g:{ar:"تطوير الأعمال والاستراتيجية",en:"Business development and strategy"},
-      i:[{ar:"الشراكات الاستراتيجية وهيكلة الصفقات",en:"Strategic partnerships and deal structuring"},
-         {ar:"دراسات الجدوى والنماذج المالية",en:"Feasibility studies and financial modelling"},
-         {ar:"استراتيجية دخول السوق",en:"Go to market strategy"},
-         {ar:"التوسع في القنوات والأسواق",en:"Channel and market expansion"}] },
-    { g:{ar:"التجارة والنمو",en:"Commercial and growth"},
-      i:[{ar:"التجارة الإلكترونية · نون وأمازون وترينديول وسلة",en:"E-commerce · Noon, Amazon, Trendyol, Salla"},
-         {ar:"السلع الاستهلاكية والتجزئة",en:"FMCG and retail"},
-         {ar:"إدارة المبيعات وتمكينها",en:"Sales management and enablement"},
-         {ar:"الوكالات والتوزيع الدولي",en:"International agencies and distribution"}] },
-    { g:{ar:"العلامة والتسويق",en:"Brand and marketing"},
-      i:[{ar:"بناء العلامات من الصفر",en:"Building brands from nothing"},
-         {ar:"الحملات الرقمية والإعلانات الممولة",en:"Digital campaigns and paid media"},
-         {ar:"المعارض والفعاليات الكبرى",en:"Major expos and events"},
-         {ar:"الذكاء الاصطناعي في التسويق",en:"AI in marketing"}] },
-    { g:{ar:"الأنظمة والأتمتة",en:"Systems and automation"},
-      i:[{ar:"بناء منصات التشغيل بالذكاء الاصطناعي",en:"Building operating platforms with AI"},
-         {ar:"أتمتة واتساب والمبيعات والتحصيل",en:"WhatsApp, sales and collection automation"},
-         {ar:"سير الاعتمادات والصلاحيات والتدقيق",en:"Approval flows, permissions and audit trails"},
-         {ar:"ربط المنصات ببعضها",en:"Connecting platforms to each other"}] },
-    { g:{ar:"القيادة والأدوات",en:"Leadership and tools"},
-      i:[{ar:"قيادة فرق متعددة التخصصات",en:"Leading multi disciplinary teams"},
-         {ar:"Adobe Creative Suite",en:"Adobe Creative Suite"},
-         {ar:"Microsoft Office المتقدم",en:"Advanced Microsoft Office"},
-         {ar:"لوحات المؤشرات والتقارير",en:"KPI dashboards and reporting"}] }
+  creds: [
+    { y: '2018', n: { ar: 'بكالوريوس إدارة أعمال', en: 'Bachelor of Business Administration' }, by: { ar: 'جامعة السودان للعلوم والتكنولوجيا', en: 'Sudan University' }, u: 'https://drive.google.com/file/d/1fkYdYW6YYHjCPB2zDwRNmzQgDq44FeIJ/view' },
+    { y: '2023', n: { ar: 'مهارات التسويق الفعّال', en: 'Effective Marketing Skills' }, by: { ar: 'Google Digital Garage', en: 'Google Digital Garage' } },
+    { y: '2024', n: { ar: 'الذكاء الاصطناعي في التسويق', en: 'AI in Marketing Workshop' }, by: { ar: 'برنامج تدريبي متقدم', en: 'Advanced Training Programme' } }
   ],
 
-  archive:[
-    { n:{ar:"الهوية التجارية",en:"Brand identity"}, u:"https://drive.google.com/drive/folders/1NtgPX6dfMFnA5v1QcJarhz4iybyu5z0c" },
-    { n:{ar:"الحملات الإعلانية",en:"Ad campaigns"}, u:"https://drive.google.com/drive/folders/17SzHIVawDM9asnB89jkn0cenMN59DbpJ" },
-    { n:{ar:"بوستات السوشيال ميديا",en:"Social media posts"}, u:"https://drive.google.com/drive/folders/1VH0CA2kMCdKGlSbahsnIguw3B1mJojvY" },
-    { n:{ar:"أعمال المحتوى",en:"Content work"}, u:"https://drive.google.com/drive/folders/11t1bvbBIuG58LrZmKn8_Dx6y1pbhKIvA" },
-    { n:{ar:"الموشن جرافيك",en:"Motion graphics"}, u:"https://drive.google.com/drive/folders/1KjvJbxdtb2EVDFaydisryRX2wFFxBTMt" },
-    { n:{ar:"أعمال التصاميم",en:"General design"}, u:"https://drive.google.com/drive/folders/1K0Frls5Vy3XEaCM4uyOMj2borym4GbNe" },
-    { n:{ar:"تصاميم المنيو",en:"Menu design"}, u:"https://drive.google.com/drive/folders/1S_kMXX2zJqAexgyDnktVp73iB4pc4jmc" },
-    { n:{ar:"بوستات الذكاء الاصطناعي",en:"AI marketing posts"}, u:"https://drive.google.com/drive/folders/1yP5HqEwwPZCR5oCjx_Gqn2P18eIhFD5o" },
-    { n:{ar:"قائمة الأصناف",en:"Product catalogues"}, u:"https://drive.google.com/drive/folders/1pJoiRb6C7qiFYc7FU1BsKx8DVBrDF_he" },
-    { n:{ar:"تصوير المنتجات للمتاجر",en:"Online product photography"}, u:"https://drive.google.com/drive/folders/1hEb0D9Sog0hSA9NnB0OQrps0IgUP14dw" },
-    { n:{ar:"شهادات الأصناف",en:"Product certificates"}, u:"https://drive.google.com/drive/folders/1SDRNow8wNQr6SpMBIGvRKH6rr5enEqgN" },
-    { n:{ar:"أعمال الحتال",en:"Al-Hattal work"}, u:"https://drive.google.com/drive/folders/1JPtpZPF18weRGTa-eetud6aek7AZvZ4c" },
-    { n:{ar:"مودو والأحلام",en:"Modo and Al-Ahlam"}, u:"https://drive.google.com/drive/folders/1jaGyez1zSLCBLWPL1u309bmf1MvaXrBW" },
-    { n:{ar:"مجلد دفاتر",en:"Dfatir portfolio"}, u:"https://drive.google.com/drive/folders/10WBOwJWSsIzHv_x1oyynBTNrDJl3gRlu" }
+  brands: [
+    { mark: 'ن', n: { ar: 'نُبل وابتكار', en: 'Nubl & Ibtikar' }, t: { ar: 'المقر الحالي · جدة', en: 'Current · Jeddah' } },
+    { logo: 'assets/img/brands/aqaal.svg', mark: 'ع', n: { ar: 'وكالة عقال', en: 'Aqaal Agency' }, t: { ar: 'تطوير أعمال وقيادة مشاريع', en: 'Projects & BD leadership' } },
+    { logo: 'assets/img/brands/boldbrand.png', mark: 'B', n: { ar: 'بولد براند', en: 'Bold Brand' }, t: { ar: 'إدارة التطوير والتأسيس', en: 'Development director' } },
+    { logo: 'assets/img/brands/hululcare.png', mark: 'HC', n: { ar: 'حلول كير', en: 'Hulul Care' }, t: { ar: 'محفظة 1,500+ صنف', en: '1,500+ SKU portfolio' } },
+    { mark: 'OP', n: { ar: 'أونو باك', en: 'Ono Pack' }, t: { ar: 'بنيتُها من الصفر', en: 'Built from zero' } },
+    { mark: 'W', n: { ar: 'ويلز · الأردن', en: 'Wells · Jordan' }, t: { ar: 'وكالة أدخلتُها السوق', en: 'Agency secured for KSA' } },
+    { mark: 'P', n: { ar: 'برودكس · تركيا', en: 'Prodex · Turkey' }, t: { ar: 'وكالة أدخلتُها السوق', en: 'Agency secured for KSA' } },
+    { logo: 'assets/img/brands/aquasoft.png', mark: 'A', plate: true, n: { ar: 'أكواسوفت', en: 'Aquasoft' }, t: { ar: 'إدارة ونمو تجاري', en: 'Commercial growth' } },
+    { logo: 'assets/img/brands/gracias.png', mark: 'G', n: { ar: 'قراسياس', en: 'Gracias' }, t: { ar: 'إدارة ونمو تجاري', en: 'Commercial growth' } },
+    { logo: 'assets/img/brands/marigold.png', mark: 'M', n: { ar: 'ماريقولد', en: 'Marigold' }, t: { ar: 'إدارة ونمو تجاري', en: 'Commercial growth' } },
+    { logo: 'assets/img/brands/mrm.png', mark: 'M', plate: true, n: { ar: 'Mr.M', en: 'Mr.M' }, t: { ar: 'إدارة ونمو تجاري', en: 'Commercial growth' } },
+    { logo: 'assets/img/brands/biadalwaraq.png', mark: 'ب', plate: true, n: { ar: 'بياض الورق', en: 'Biad Alwaraq' }, t: { ar: 'إدارة ونمو تجاري', en: 'Commercial growth' } },
+    { logo: 'assets/img/brands/cupak.png', mark: 'ك', n: { ar: 'كوبك', en: 'Cupak' }, t: { ar: 'إدارة ونمو تجاري', en: 'Commercial growth' } },
+    { logo: 'assets/img/brands/predocare.png', mark: 'P', plate: true, n: { ar: 'بريدو كير', en: 'Predo Care' }, t: { ar: 'إدارة ونمو تجاري', en: 'Commercial growth' } },
+    { logo: 'assets/img/brands/unopack.png', mark: 'U', n: { ar: 'يونو باك', en: 'Uno Pack' }, t: { ar: 'إدارة ونمو تجاري', en: 'Commercial growth' } }
   ],
 
-  creds:[
-    { y:"2018", n:{ar:"بكالوريوس إدارة أعمال",en:"Bachelor of Business Administration"},
-      by:{ar:"جامعة السودان",en:"Sudan University"},
-      u:"https://drive.google.com/file/d/1fkYdYW6YYHjCPB2zDwRNmzQgDq44FeIJ/view" },
-    { y:"2023", n:{ar:"مهارات التسويق الفعّال",en:"Effective marketing skills"},
-      by:{ar:"Google Digital Garage",en:"Google Digital Garage"} },
-    { y:"2024", n:{ar:"الذكاء الاصطناعي في التسويق",en:"AI in marketing"},
-      by:{ar:"برنامج تدريبي متقدم",en:"Advanced training programme"} }
+  expos: [
+    { y: '2016–2025', n: { ar: 'معرض الموضة والجمال', en: 'Beauty World Expo' }, r: { ar: 'جدة · إدارة المشاركة الكاملة وتصميم منصات العرض', en: 'Jeddah · Full participation & booth design' } },
+    { y: '2025', n: { ar: 'معرض لمسة ملكة بعيون حجازية', en: 'Lamsat Malika Expo' }, r: { ar: 'جدة · إدارة الحضور التسويقي', en: 'Jeddah · Marketing presence leadership' } },
+    { y: '2024', n: { ar: 'معرض فابكس (FABEX)', en: 'FABEX Saudi Arabia' }, r: { ar: 'السعودية · تنظيم وإدارة مشاركة الشركة', en: 'KSA · Corporate exhibition management' } },
+    { y: '2023–2025', n: { ar: 'معرض جدة الدولي للزراعة والغذاء', en: "Jeddah Int'l Agriculture & Food Expo" }, r: { ar: 'جدة · بناء شراكات مع الموردين والموزعين', en: 'Jeddah · Supplier & distributor partnerships' } },
+    { y: '2024–2025', n: { ar: 'المعرض التجاري الدولي', en: 'International Trade Exhibition' }, r: { ar: 'السعودية · تمثيل الشركات وبناء علاقات تجارية', en: 'KSA · Representation & commercial relations' } },
+    { y: '2023', n: { ar: 'ذي أرينا الرياض', en: 'The Arena Riyadh' }, r: { ar: 'الرياض · المشاركة التسويقية وعرض المنتجات', en: 'Riyadh · Commercial showcase & activation' } },
+    { y: '2017 · 2023', n: { ar: 'معرض جدة الدولي للكتاب', en: "Jeddah Int'l Book Fair" }, r: { ar: 'جدة · المشاركة الإعلانية والخدمات التسويقية', en: 'Jeddah · Advertising & marketing operations' } },
+    { y: '2022', n: { ar: 'معرض الشرق الأوسط للتعليم والتدريب', en: 'Middle East Education & Training Expo' }, r: { ar: 'الطائف · إدارة مشاركة المؤسسة', en: 'Taif · Institutional representation' } },
+    { y: '2017', n: { ar: 'معرض فوديكس (FOODEX)', en: 'FOODEX Saudi' }, r: { ar: 'السعودية · إدارة وتنسيق المشاركة', en: 'KSA · Participation coordination' } },
+    { y: '2016', n: { ar: 'مهرجان الورود بالطائف · الدورة الأولى', en: 'Taif Rose Festival · 1st Edition' }, r: { ar: 'الطائف · إدارة الفعاليات التسويقية المصاحبة', en: 'Taif · Accompanying marketing events' } }
   ],
 
-  direct:[
-    { k:"mail", href:"mailto:eyax249@gmail.com", t:{ar:"eyax249@gmail.com",en:"eyax249@gmail.com"} },
-    { k:"chat", href:"https://wa.me/966592498289", t:{ar:"واتساب",en:"WhatsApp"} },
-    { k:"link", href:"https://www.linkedin.com/in/eyax249", t:{ar:"لينكدإن",en:"LinkedIn"} },
-    { k:"doc",  href:"assets/cv/Eyad_CV_AR.html", hrefEn:"assets/cv/Eyad_CV_EN.html", t:{ar:"السيرة الذاتية",en:"Curriculum vitae"} }
+  faq: [
+    { q: { ar: 'هل هذه الأرقام حقيقية وقابلة للتحقق؟', en: 'Are these commercial numbers real and verifiable?' },
+      a: { ar: 'نعم. كل رقم على هذه الصفحة يذكر مصدره المباشر، وأي رقم لم أستطع توثيقه لم أضعه. يمكنك طلب الدراسة أو الملف التنفيذي خلف أي رقم.', en: 'Yes. Every metric names its exact source, and unverified numbers are intentionally excluded.' } },
+    { q: { ar: 'عملتَ في الوكالات والسلع الاستهلاكية والتجارة الإلكترونية؛ ما هويتك المهنية الأساسية؟', en: 'You span agencies, FMCG, and e-commerce. What is your core discipline?' },
+      a: { ar: 'قيادة تجارية وتطوير أعمال. القطاع يتغير، لكن الجوهر واحد: اكتشاف الفرصة، بناء الجدوى، إغلاق الشراكة، ثم تشغيل محرك النمو على الأرض.', en: 'Commercial leadership. Industries shift, the discipline stays constant: spot the opening, build the financial case, close it, and run execution.' } },
+    { q: { ar: 'هل بنيتَ المنصة بنفسك؟', en: 'Did you build the platform yourself?' },
+      a: { ar: 'صممتُها وأدرتُ بناءها بالذكاء الاصطناعي، وكل قاعدة عمل فيها قراري. لستُ مبرمجًا تقليديًا، وهذا بالضبط ما تغيّر: من يفهم العمل يستطيع الآن أن يبني نظامه.', en: 'I designed it and directed its build with AI, and every business rule in it is my decision. I am not a traditional programmer, and that is exactly what changed: the person who understands the business can now build its system.' } },
+    { q: { ar: 'ما نوع الفرص التي ترحب بمناقشتها الآن؟', en: 'What collaborations or roles are you open to?' },
+      a: { ar: 'الشراكات الاستراتيجية، تطوير الأعمال، التوسع التجاري، وبناء العلامات في السوق السعودي والخليجي.', en: 'Strategic partnerships, business development, commercial expansion, and brand building across KSA & GCC.' } },
+    { q: { ar: 'هل تعمل وتقدم العروض بالعربية والإنجليزية؟', en: 'Do you operate in both Arabic and English?' },
+      a: { ar: 'العربية لغتي الأم وإنجليزيتي متقدمة — سواء في صياغة الدراسات والعروض الاستثمارية أو التفاوض أمام مجالس الإدارة والشركاء الدوليين.', en: 'Arabic is my native language and my English is advanced — fluent across investment decks, boardrooms, and international negotiations.' } }
   ]
 };
 
-var ICON = {
-  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6.5 9 6.5 9-6.5"/></svg>',
-  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1 1 21 11.5Z"/></svg>',
-  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5v6M7.5 7.6v.1M11.8 16.5v-6M16.2 16.5v-3.3a2.2 2.2 0 0 0-4.4 0"/></svg>',
-  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h4.5"/></svg>'
+var ICONS = {
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  wa:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1 1 21 11.5Z"/></svg>',
+  in:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5v6M7.5 7.6v.1M11.8 16.5v-6M16.2 16.5v-3.3a2.2 2.2 0 0 0-4.4 0"/></svg>',
+  cv:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h4.5"/></svg>',
+  ext:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
 };
 
-/* ==========================================================================
-   RENDER
-   ========================================================================== */
+var lang = document.documentElement.lang === 'en' ? 'en' : 'ar';
+
 function el(tag, cls, html){
-  var e = document.createElement(tag);
-  if(cls) e.className = cls;
-  if(html != null) e.innerHTML = html;
-  return e;
+  var n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(html != null) n.innerHTML = html;
+  return n;
 }
 function bi(tag, cls, pair){
-  var e = el(tag, cls);
-  e.setAttribute('data-ar', pair.ar);
-  e.setAttribute('data-en', pair.en);
-  return e;
+  var n = el(tag, cls);
+  n.setAttribute('data-ar', pair.ar);
+  n.setAttribute('data-en', pair.en);
+  n.textContent = pair[lang];
+  return n;
 }
 
-function render(){
-  /* proof */
+/* ==========================================================================
+   1. EXACT MAINFRAME MOUSE-SCRUB ENGINE (SENSITIVITY = 0.8 + seek queue)
+   Drives Eyad's 3-angle 3D cartoon character smoothly left <-> center <-> right
+   AND also supports a drop-in <video id="bgVideo"> with exact onSeeked gating
+   ========================================================================== */
+function initMouseScrub(){
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stage = $('#bgStage');
+  var rig = $('#bgScrubRig');
+  var video = $('#bgVideo');
+  if(!stage || !rig) return;
+
+  var SENSITIVITY = 0.8;
+  var prevX = null;
+  var targetProgress = 0.5; /* 0 = turned left, 0.5 = center, 1 = turned right */
+  var currentProgress = 0.5;
+  var raf = null;
+
+  /* Video seek queue state (exact Mainframe onSeeked pattern) */
+  var seeking = false;
+  var targetTime = 0;
+
+  function seekVideo(){
+    if(!video || !video.duration || !video.classList.contains('active')) return;
+    if(seeking) return;
+    if(Math.abs(video.currentTime - targetTime) < 0.01) return;
+    seeking = true;
+    video.currentTime = targetTime;
+  }
+  if(video){
+    video.addEventListener('seeked', function(){
+      seeking = false;
+      if(Math.abs(video.currentTime - targetTime) >= 0.015){
+        seekVideo();
+      }
+    });
+  }
+
+  function renderScrub(p){
+    /* Cross-fade smoothly between 3 matched 3D angles (0..0.5: Left->Front, 0.5..1: Front->Right) */
+    var opLeft = clamp((0.5 - p) * 2, 0, 1);
+    var opRight = clamp((p - 0.5) * 2, 0, 1);
+    var opFront = 1 - Math.abs(p - 0.5) * 2;
+    stage.style.setProperty('--op-left', opLeft.toFixed(3));
+    stage.style.setProperty('--op-front', opFront.toFixed(3));
+    stage.style.setProperty('--op-right', opRight.toFixed(3));
+
+    /* Subtle horizontal studio pan */
+    var panX = (p - 0.5) * -28;
+    rig.style.setProperty('--pan-x', panX.toFixed(1) + 'px');
+
+    if(video && video.duration && video.classList.contains('active')){
+      targetTime = clamp(p * video.duration, 0, video.duration);
+      seekVideo();
+    }
+  }
+
+  renderScrub(0.5);
+  if(reduced) return;
+
+  function tick(){
+    var d = targetProgress - currentProgress;
+    currentProgress += d * 0.14;
+    renderScrub(currentProgress);
+    if(Math.abs(d) > 0.001){
+      raf = requestAnimationFrame(tick);
+    } else {
+      currentProgress = targetProgress;
+      renderScrub(currentProgress);
+      raf = null;
+    }
+  }
+
+  window.addEventListener('mousemove', function(e){
+    var currentX = e.clientX;
+    if(prevX === null){
+      prevX = currentX;
+      return;
+    }
+    var delta = currentX - prevX;
+    prevX = currentX;
+
+    /* Exact formula: (delta / window.innerWidth) * SENSITIVITY */
+    var dirSign = document.documentElement.dir === 'rtl' ? -1 : 1;
+    targetProgress = clamp(targetProgress + (delta / Math.max(1, window.innerWidth)) * SENSITIVITY * dirSign, 0, 1);
+
+    if(!raf) raf = requestAnimationFrame(tick);
+  }, { passive: true });
+}
+
+/* ==========================================================================
+   2. EXACT TYPEWRITER HOOK (speed = 38ms, startDelay = 600ms, blinking 2px cursor)
+   ========================================================================== */
+var twTimer = null, twInterval = null;
+function startTypewriter(){
+  var textNode = $('#typewriterText');
+  var cursor = $('#typewriterCursor');
+  if(!textNode || !cursor) return;
+
+  clearTimeout(twTimer);
+  clearInterval(twInterval);
+
+  var fullText = GREETING[lang] || GREETING.ar;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    textNode.textContent = fullText;
+    cursor.classList.add('done');
+    return;
+  }
+
+  textNode.textContent = '';
+  cursor.classList.remove('done');
+  var idx = 0;
+
+  twTimer = setTimeout(function(){
+    twInterval = setInterval(function(){
+      idx++;
+      textNode.textContent = fullText.slice(0, idx);
+      if(idx >= fullText.length){
+        clearInterval(twInterval);
+        cursor.classList.add('done');
+      }
+    }, 38);
+  }, 600);
+}
+
+/* ==========================================================================
+   3. RENDER PORTFOLIO SECTIONS
+   ========================================================================== */
+function renderAll(){
+  /* Proof */
   var pg = $('#proofGrid');
-  C.proof.forEach(function(p){
-    var card = el('div','pcard rise');
-    card.appendChild(el('div','pfig', p.fig));
-    card.appendChild(bi('div','plabel', p.label));
-    var src = el('div','psrc');
-    src.appendChild(el('span','vmark'));
-    src.appendChild(bi('span', null, p.src));
+  DATA.proof.forEach(function(item){
+    var card = el('article', 'spot-card proof-card reveal');
+    var top = el('div');
+    var num = el('div', 'proof-num num', item.display);
+    num.setAttribute('data-target', item.num);
+    num.setAttribute('data-suffix', item.suffix);
+    top.appendChild(num);
+    top.appendChild(bi('p', 'proof-label', item.label));
+    card.appendChild(top);
+    var src = el('div', 'proof-src');
+    src.appendChild(el('span', 'proof-diamond'));
+    src.appendChild(bi('span', null, item.src));
     card.appendChild(src);
     pg.appendChild(card);
   });
 
-  /* what I do */
-  var dg = $('#doingGrid');
-  C.doing.forEach(function(d){
-    var card = el('article','dcard rise');
-    var shot = el('div','shot');
+  /* Pillars */
+  var pl = $('#pillarsGrid');
+  DATA.pillars.forEach(function(p){
+    var card = el('article', 'spot-card pillar-card reveal');
+    var media = el('div', 'pillar-media');
+    media.appendChild(el('span', 'pillar-idx num', p.idx));
     var img = el('img');
-    img.src = d.img; img.loading = 'lazy'; img.decoding = 'async';
-    img.setAttribute('data-alt-ar', d.alt.ar);
-    img.setAttribute('data-alt-en', d.alt.en);
-    shot.appendChild(img);
-    card.appendChild(shot);
-    var body = el('div','body');
-    body.appendChild(bi('h3', null, d.h));
-    body.appendChild(bi('p', null, d.p));
+    img.src = p.img; img.loading = 'lazy'; img.decoding = 'async';
+    img.setAttribute('data-alt-ar', p.alt.ar); img.setAttribute('data-alt-en', p.alt.en);
+    img.alt = p.alt[lang];
+    media.appendChild(img);
+    card.appendChild(media);
+    var body = el('div', 'pillar-body');
+    body.appendChild(bi('h3', null, p.title));
+    body.appendChild(bi('p', null, p.desc));
     card.appendChild(body);
-    dg.appendChild(card);
+    pl.appendChild(card);
   });
 
-  /* cases */
-  var cs = $('#cases');
-  C.cases.forEach(function(c, ci){
-    var box = el('article','case rise');
-    var top = el('div','case-top');
-    top.appendChild(typeof c.org === 'string' ? el('span','case-org', c.org) : bi('span','case-org', c.org));
-    if(c.yr) top.appendChild(el('span','case-yr', c.yr));
-    box.appendChild(top);
-    box.appendChild(bi('h3', null, c.name));
+  /* Capabilities */
+  var cg = $('#capsGrid');
+  DATA.caps.forEach(function(col){
+    var box = el('div', 'cap-col');
+    box.appendChild(bi('h4', null, col.group));
+    var ul = el('ul');
+    col.items.forEach(function(it){ ul.appendChild(bi('li', null, it)); });
+    box.appendChild(ul);
+    cg.appendChild(box);
+  });
 
-    var beats = el('div','beats');
+  /* Cases */
+  var tabs = $('#caseTabs'), stage = $('#caseStage');
+  DATA.cases.forEach(function(c, idx){
+    var t = el('button', 'case-tab' + (idx === 0 ? ' active' : ''));
+    t.type = 'button'; t.setAttribute('role', 'tab');
+    t.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+    t.setAttribute('data-case', c.id);
+    t.appendChild(el('span', 'tab-num num', '0' + (idx + 1)));
+    t.appendChild(bi('span', null, c.tab));
+    tabs.appendChild(t);
+
+    var panel = el('div', 'case-panel' + (idx === 0 ? ' active' : ''));
+    panel.id = 'case-' + c.id;
+    var meta = el('div', 'case-meta');
+    meta.appendChild(bi('span', 'case-org', c.org));
+    meta.appendChild(el('span', 'case-yr num', c.yr));
+    panel.appendChild(meta);
+    panel.appendChild(bi('h3', 'case-title', c.title));
+
+    var beats = el('div', 'beats-grid');
     c.beats.forEach(function(b){
-      var bt = el('div','beat');
+      var bt = el('div', 'beat');
       bt.appendChild(bi('h4', null, b.h));
       bt.appendChild(bi('p', null, b.p));
       beats.appendChild(bt);
     });
-    box.appendChild(beats);
+    panel.appendChild(beats);
 
-    /* the one interactive moment lives in the first case */
-    if(c.study){
-      var st = el('div','study');
-      var row = el('div','holdrow');
-      var btn = el('button','hold');
-      btn.type = 'button';
-      btn.id = 'holdBtn';
-      var lbl = bi('span', null, {ar:'اضغط مع الاستمرار لفتح الدراسة', en:'Hold to open the study'});
-      lbl.setAttribute('data-ar-done', 'الدراسة مفتوحة');
-      lbl.setAttribute('data-en-done', 'The study is open');
+    if(c.hasStudy){
+      var drawer = el('div', 'study-drawer');
+      var head = el('div', 'study-head');
+      var btn = el('button', 'hold-btn');
+      btn.type = 'button'; btn.id = 'holdBtn';
+      var lbl = bi('span', null, { ar: 'اضغط مع الاستمرار لفتح أرقام الدراسة', en: 'Hold to reveal verified study figures' });
+      lbl.setAttribute('data-ar-done', 'أرقام الدراسة مفتوحة');
+      lbl.setAttribute('data-en-done', 'Study figures unlocked');
       btn.appendChild(lbl);
-      row.appendChild(btn);
-      st.appendChild(row);
+      head.appendChild(btn);
+      head.appendChild(bi('span', 'study-hint', { ar: 'تفاعل مباشر لإظهار مؤشرات الجدوى الموثقة', en: 'Press & hold to unlock documented metrics' }));
+      drawer.appendChild(head);
 
-      var figs = el('div','figs');
-      figs.id = 'studyFigs';
-      c.figs.forEach(function(f){
-        var fg = el('div','fig');
-        fg.appendChild(el('b', null, f.v));
+      var bev = el('div', 'be-visual');
+      var r1 = el('div', 'be-row');
+      r1.appendChild(bi('span', 'be-lbl', { ar: 'نقطة التعادل قبل الهيكلة', en: 'Break-even before' }));
+      r1.appendChild(el('div', 'be-track', '<div class="be-bar before" style="width:83%"></div>'));
+      r1.appendChild(el('strong', 'num', '83%'));
+      var r2 = el('div', 'be-row');
+      r2.appendChild(bi('span', 'be-lbl', { ar: 'نقطة التعادل بعد الشراكة', en: 'Break-even after' }));
+      r2.appendChild(el('div', 'be-track', '<div class="be-bar after" style="width:42%"></div>'));
+      r2.appendChild(el('strong', 'num', '42%'));
+      bev.appendChild(r1); bev.appendChild(r2);
+      drawer.appendChild(bev);
+
+      var figs = el('div', 'study-figs'); figs.id = 'studyFigs';
+      c.studyFigs.forEach(function(f){
+        var fg = el('div', 'sfig');
+        fg.appendChild(el('strong', 'num', f.v));
         fg.appendChild(bi('p', null, f.p));
-        fg.appendChild(bi('span','badge ' + f.badge, f.b));
+        fg.appendChild(bi('span', 'sbadge ' + f.badge, f.b));
         figs.appendChild(fg);
       });
-      st.appendChild(figs);
-      box.appendChild(st);
+      drawer.appendChild(figs);
+      panel.appendChild(drawer);
     } else if(c.figs){
-      /* other cases show their figures plainly, already lit */
-      var st2 = el('div','study');
-      var figs2 = el('div','figs');
+      var sd = el('div', 'study-drawer');
+      var sf = el('div', 'study-figs');
+      sf.style.setProperty('--h', '1');
       c.figs.forEach(function(f){
-        var fg = el('div','fig lit shown');
-        fg.appendChild(el('b', null, f.v));
+        var fg = el('div', 'sfig');
+        fg.appendChild(el('strong', 'num', f.v));
         fg.appendChild(bi('p', null, f.p));
-        fg.appendChild(bi('span','badge ' + f.badge, f.b));
-        figs2.appendChild(fg);
+        fg.appendChild(bi('span', 'sbadge ' + f.badge, f.b));
+        sf.appendChild(fg);
       });
-      st2.appendChild(figs2);
-      box.appendChild(st2);
+      sd.appendChild(sf);
+      panel.appendChild(sd);
     }
-    cs.appendChild(box);
+    stage.appendChild(panel);
   });
 
-  /* career */
-  var rl = $('#roles');
-  C.roles.forEach(function(r){
-    var li = el('li','role rise');
-    li.appendChild(bi('div','when', r.when));
-    var what = el('div','what');
-    what.appendChild(bi('strong', null, r.role));
-    what.appendChild(bi('span', null, r.org));
-    li.appendChild(what);
-    if(r.now) li.appendChild(bi('span','now', {ar:'حالي', en:'Now'}));
-    rl.appendChild(li);
+  /* Archive */
+  var af = $('#archiveFilters');
+  DATA.archiveCats.forEach(function(cat, idx){
+    var b = bi('button', 'af-btn' + (idx === 0 ? ' active' : ''), cat.label);
+    b.type = 'button'; b.setAttribute('data-cat', cat.id);
+    af.appendChild(b);
   });
-
-  /* capabilities */
-  var cp = $('#caps');
-  C.caps.forEach(function(g){
-    var col = el('div','cap rise');
-    col.appendChild(bi('h4', null, g.g));
-    var ul = el('ul');
-    g.i.forEach(function(it){ ul.appendChild(bi('li', null, it)); });
-    col.appendChild(ul);
-    cp.appendChild(col);
-  });
-
-  /* the work archive */
-  var ar = $('#archive');
-  C.archive.forEach(function(a){
-    var link = el('a','arc');
+  var ag = $('#archiveGrid');
+  DATA.archive.forEach(function(a){
+    var link = el('a', 'arc-link');
     link.href = a.u; link.target = '_blank'; link.rel = 'noopener';
+    link.setAttribute('data-cat', a.cat);
     link.appendChild(bi('span', null, a.n));
-    link.insertAdjacentHTML('beforeend',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>');
-    ar.appendChild(link);
+    link.insertAdjacentHTML('beforeend', ICONS.ext);
+    ag.appendChild(link);
   });
 
-  /* credentials */
-  var cr = $('#creds');
-  C.creds.forEach(function(c){
-    var box = el(c.u ? 'a' : 'div','cred rise');
-    if(c.u){ box.href = c.u; box.target = '_blank'; box.rel = 'noopener'; }
-    box.appendChild(el('span','cred-y', c.y));
-    box.appendChild(bi('strong', null, c.n));
-    box.appendChild(bi('span','cred-by', c.by));
-    if(c.u) box.appendChild(bi('span','cred-see', {ar:'اطّلع على الشهادة', en:'View the certificate'}));
-    cr.appendChild(box);
+  /* Career */
+  var cl = $('#careerList');
+  DATA.roles.forEach(function(r, idx){
+    var li = el('li', 'role-item' + (r.defaultOpen ? ' open' : ''));
+    var trig = el('button', 'role-trigger');
+    trig.type = 'button';
+    trig.setAttribute('aria-expanded', r.defaultOpen ? 'true' : 'false');
+    trig.setAttribute('aria-controls', 'role-det-' + idx);
+    trig.appendChild(bi('span', 'role-when', r.when));
+    var main = el('div', 'role-main');
+    main.appendChild(bi('strong', null, r.role));
+    main.appendChild(bi('span', null, r.org));
+    trig.appendChild(main);
+    trig.appendChild(r.now ? bi('span', 'role-now', { ar: 'حالي', en: 'Current' }) : el('span'));
+    trig.appendChild(el('span', 'role-chevron', ICONS.chev));
+    li.appendChild(trig);
+
+    var det = el('div', 'role-details'); det.id = 'role-det-' + idx;
+    var inner = el('div', 'role-details-in');
+    var ul = el('ul');
+    r.bullets.forEach(function(b){ ul.appendChild(bi('li', null, b)); });
+    inner.appendChild(ul); det.appendChild(inner); li.appendChild(det);
+    cl.appendChild(li);
   });
 
-  /* brands */
+  /* Credentials */
+  var crg = $('#credsGrid');
+  DATA.creds.forEach(function(c){
+    var card = el(c.u ? 'a' : 'article', 'spot-card cred-card');
+    if(c.u){ card.href = c.u; card.target = '_blank'; card.rel = 'noopener'; }
+    card.appendChild(el('span', 'cred-yr num', c.y));
+    card.appendChild(bi('strong', null, c.n));
+    card.appendChild(bi('span', 'cred-by', c.by));
+    if(c.u){
+      var lk = el('span', 'cred-link');
+      lk.appendChild(bi('span', null, { ar: 'الاطلاع على الشهادة', en: 'View certificate' }));
+      lk.insertAdjacentHTML('beforeend', ICONS.ext);
+      card.appendChild(lk);
+    }
+    crg.appendChild(card);
+  });
+
+  /* Brands */
+  var mq = $('#marqueeTrack');
+  var logoBrands = DATA.brands.filter(function(b){ return !!b.logo; });
+  logoBrands.concat(logoBrands).forEach(function(b){
+    var pill = el('div', 'm-pill');
+    var img = el('img');
+    img.src = b.logo; img.alt = ''; img.loading = 'lazy';
+    if(b.plate) img.className = 'plated';
+    img.onerror = function(){ img.remove(); };
+    pill.appendChild(img);
+    pill.appendChild(bi('span', null, b.n));
+    mq.appendChild(pill);
+  });
+
   var bw = $('#brandWall');
-  C.brands.forEach(function(b){
-    var cell = el('div','bcell');
+  DATA.brands.forEach(function(b){
+    var cell = el('div', 'spot-card bcell');
     if(b.logo){
       var im = el('img');
       im.src = b.logo; im.loading = 'lazy'; im.decoding = 'async'; im.alt = '';
       if(b.plate) im.className = 'plated';
-      im.onerror = function(){
-        var m = el('div','bmono', b.mark);
-        im.replaceWith(m);
-      };
+      im.onerror = function(){ im.replaceWith(el('div', 'bmono', b.mark)); };
       cell.appendChild(im);
     } else {
-      cell.appendChild(el('div','bmono', b.mark));
+      cell.appendChild(el('div', 'bmono', b.mark));
     }
     cell.appendChild(bi('b', null, b.n));
     cell.appendChild(bi('span', null, b.t));
     bw.appendChild(cell);
   });
 
-  /* expos */
-  var ex = $('#expos');
-  C.expos.forEach(function(e){
-    var li = el('li','expo');
-    li.appendChild(el('span','yrs', e.y));
+  /* Expos */
+  var ex = $('#exposList');
+  DATA.expos.forEach(function(e){
+    var li = el('li', 'spot-card expo-item');
+    li.appendChild(el('span', 'expo-yr num', e.y));
     var d = el('div');
     d.appendChild(bi('b', null, e.n));
     d.appendChild(bi('span', null, e.r));
@@ -508,423 +682,136 @@ function render(){
     ex.appendChild(li);
   });
 
-  /* faq */
-  var qa = $('#qa');
-  C.faq.forEach(function(f, i){
-    var item = el('div','qitem');
-    var b = el('button','qbtn');
-    b.type = 'button';
-    b.setAttribute('aria-expanded','false');
-    b.setAttribute('aria-controls','qa-' + i);
-    b.setAttribute('data-ar', f.q.ar);
-    b.setAttribute('data-en', f.q.en);
-    var ans = el('div','qans');
-    ans.id = 'qa-' + i;
+  /* FAQ */
+  var fq = $('#faqList');
+  DATA.faq.forEach(function(f, i){
+    var item = el('div', 'qitem');
+    var btn = el('button', 'qbtn');
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'faq-ans-' + i);
+    btn.appendChild(bi('span', null, f.q));
+    btn.appendChild(el('span', 'qplus'));
+    var ans = el('div', 'qans'); ans.id = 'faq-ans-' + i;
     ans.appendChild(bi('p', null, f.a));
-    item.appendChild(b); item.appendChild(ans);
-    qa.appendChild(item);
+    item.appendChild(btn); item.appendChild(ans);
+    fq.appendChild(item);
   });
 
-  /* direct links */
-  var dr = $('#direct');
-  C.direct.forEach(function(d){
-    var a = el('a','dlink');
-    a.href = d.href;
-    if(d.hrefEn){ a.setAttribute('data-href-ar', d.href); a.setAttribute('data-href-en', d.hrefEn); }
-    if(/^https?:/.test(d.href)){ a.target = '_blank'; a.rel = 'noopener'; }
-    a.innerHTML = ICON[d.k];
-    a.appendChild(bi('span', null, d.t));
-    dr.appendChild(a);
+  /* Contact direct actions */
+  var dg = $('#directGrid');
+  [
+    { kind: 'copy', icon: ICONS.copy, t: { ar: 'نسخ البريد الإلكتروني', en: 'Copy Email' } },
+    { kind: 'link', href: 'https://wa.me/966592498289', icon: ICONS.wa, t: { ar: 'واتساب مباشر', en: 'WhatsApp Direct' } },
+    { kind: 'link', href: 'https://www.linkedin.com/in/eyax249', icon: ICONS.in, t: { ar: 'لينكدإن · LinkedIn', en: 'LinkedIn Profile' } },
+    { kind: 'cv', hrefAr: 'assets/cv/Eyad_CV_AR.html', hrefEn: 'assets/cv/Eyad_CV_EN.html', icon: ICONS.cv, t: { ar: 'تحميل السيرة PDF', en: 'Download Resume' } }
+  ].forEach(function(d){
+    if(d.kind === 'copy'){
+      var btn = el('button', 'dlink');
+      btn.type = 'button'; btn.id = 'copyEmailBtn';
+      btn.innerHTML = d.icon;
+      btn.appendChild(bi('span', null, d.t));
+      dg.appendChild(btn);
+    } else {
+      var a = el('a', 'dlink');
+      a.href = d.kind === 'cv' ? (lang === 'ar' ? d.hrefAr : d.hrefEn) : d.href;
+      if(d.kind === 'cv'){ a.setAttribute('data-href-ar', d.hrefAr); a.setAttribute('data-href-en', d.hrefEn); }
+      a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = d.icon;
+      a.appendChild(bi('span', null, d.t));
+      dg.appendChild(a);
+    }
   });
 
-  /* the contact panel shows the film's resting frame; until that exists, a still stands in */
-  var es = $('#endingShot');
-  if(es) es.onerror = function(){ es.onerror = null; es.src = 'assets/img/contact-still.jpg'; };
-
-  $('#yr').textContent = new Date().getFullYear();
+  var yr = $('#yr');
+  if(yr) yr.textContent = new Date().getFullYear();
 }
 
 /* ==========================================================================
-   LANGUAGE
+   4. LANGUAGE & INTERACTIONS
    ========================================================================== */
-var lang = document.documentElement.lang === 'en' ? 'en' : 'ar';
-
-function applyLang(){
+var holdApi = null;
+function applyLang(restartTw){
   var root = document.documentElement;
   root.lang = lang;
   root.dir = (lang === 'ar') ? 'rtl' : 'ltr';
 
   $$('[data-ar]').forEach(function(n){
     var v = n.getAttribute('data-' + lang);
-    if(v == null) return;
-    if(n.classList.contains('split')){ n.setAttribute('data-text', v); return; }
-    n.textContent = v;
+    if(v != null) n.textContent = v;
   });
-  $$('[data-alt-ar]').forEach(function(n){
-    n.alt = n.getAttribute('data-alt-' + lang) || '';
-  });
-  $$('[data-href-ar]').forEach(function(n){
-    n.href = n.getAttribute('data-href-' + lang);
-  });
+  $$('[data-alt-ar]').forEach(function(n){ n.alt = n.getAttribute('data-alt-' + lang) || ''; });
+  $$('[data-href-ar]').forEach(function(n){ n.href = n.getAttribute('data-href-' + lang); });
 
   document.title = (lang === 'ar')
-    ? 'إياد المغيرة · تطوير الأعمال والقيادة التجارية'
-    : 'Eyad Al-Mughira · Business Development & Commercial Leadership';
+    ? 'EYAX249® · إياد المغيرة — تطوير الأعمال والقيادة التجارية'
+    : 'EYAX249® · Eyad Al-Mughira — Business Development & Commercial Leadership';
 
-  splitAll();
-  if(holdApi) holdApi.repaint();   /* the hold button's label has its own opened state */
+  if(holdApi) holdApi.repaint();
+  if(window.eyad3D && window.eyad3D.updateLayout) window.eyad3D.updateLayout();
+  recalcOpenHeights();
+  if(restartTw) startTypewriter();
   try{ localStorage.setItem('eyad-lang', lang); }catch(e){}
-  bands.forEach(function(b){ b.op = -1; b.k = -1; });
-  updateCaptions(heroProgress());
 }
 
-/* ==========================================================================
-   TEXT SPLITTING (once per language change)
-   ========================================================================== */
-function splitAll(){
-  $$('.split').forEach(function(node){
-    var text = node.getAttribute('data-' + lang) || node.getAttribute('data-text') || '';
-    var band = node.closest('.band');
-    var entrance = band ? band.getAttribute('data-entrance') : 'rise';
-    var spread = band && band.getAttribute('data-spread') ? parseFloat(band.getAttribute('data-spread')) : 0.42;
-    splitEl(node, text, entrance, spread);
-  });
+function recalcOpenHeights(){
+  $$('.role-item.open').forEach(function(it){ var d = $('.role-details', it); if(d) d.style.height = d.scrollHeight + 'px'; });
+  $$('.qitem.open').forEach(function(it){ var a = $('.qans', it); if(a) a.style.height = a.scrollHeight + 'px'; });
 }
 
-function splitEl(node, text, entrance, spread){
-  node.textContent = '';
-
-  var sr = el('span','sr');
-  sr.textContent = text;
-  node.appendChild(sr);
-
-  var vis = el('span');
-  vis.setAttribute('aria-hidden','true');
-
-  if(entrance === 'blur'){
-    var wrap = el('span','blurwrap');
-    var soft = el('span','soft'); soft.textContent = text;
-    var sharp = el('span','sharp'); sharp.textContent = text;
-    wrap.appendChild(soft); wrap.appendChild(sharp);
-    vis.appendChild(wrap);
-    node.appendChild(vis);
-    return;
-  }
-
-  var words = text.split(' ');
-  var r = rng(seedOf(text));
-  words.forEach(function(word, i){
-    var w = el('span','w');
-    /* threshold ordered by reading position, with a small seeded wobble */
-    var th = (i / Math.max(1, words.length)) * spread + r() * 0.05;
-    w.style.setProperty('--th', th.toFixed(4));
-    /* the landing word of each sentence carries the bigger overshoot */
-    if(entrance === 'punch' && /[.。]$/.test(word)) w.classList.add('em');
-    w.textContent = word + (i < words.length - 1 ? ' ' : '');
-    vis.appendChild(w);
-  });
-  node.appendChild(vis);
+var toastTimer = null;
+function showToast(msg){
+  var t = $('#toast'); if(!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
 }
+window.eyadShowToast = showToast;
 
-/* ==========================================================================
-   THE SCRUB HERO
-   ========================================================================== */
-var VIDEO_URL   = 'assets/hero-scrub.mp4';
-var POSTER_URL  = 'assets/hero-poster.jpg';
-var VIDEO_BYTES = 2742004;   /* the real encoded size, the fallback when Content-Length is missing */
-
-var hero   = $('#hero');
-var stage  = $('#stage');
-var video  = $('#hero-video');
-var poster = $('#poster');
-var loader = $('#loader');
-var ring   = $('.ring circle');
-var cue    = $('#cue');
-
-var bands = $$('.band').map(function(node){
-  return {
-    node: node,
-    a: parseFloat(node.getAttribute('data-a')),
-    b: parseFloat(node.getAttribute('data-b')),
-    ramp: node.getAttribute('data-ramp') ? parseFloat(node.getAttribute('data-ramp')) : 0,
-    op: -1,
-    k: -1
-  };
-});
-
-function heroProgress(){
-  var range = hero.offsetHeight - window.innerHeight;
-  if(range <= 0) return 0;
-  return clamp(-hero.getBoundingClientRect().top / range, 0, 1);
-}
-
-/* ---------- gated seeks ---------- */
-var seekBusy = false, pendingTime = null;
-function requestSeek(t){
-  if(!video.duration) return;
-  if(seekBusy){ pendingTime = t; return; }
-  seekBusy = true;
-  video.currentTime = t;
-}
-video.addEventListener('seeked', function(){
-  seekBusy = false;
-  if(pendingTime !== null){
-    var t = pendingTime; pendingTime = null;
-    requestSeek(t);
-  }
-});
-video.addEventListener('error', function(){
-  seekBusy = false; pendingTime = null;
-  failVideo();
-});
-
-/* ---------- the lerp loop that rests ---------- */
-var target = 0, shown = 0, rafId = null, lastTick = 0, heroOnScreen = true;
-var loadK = 0, loadStart = 0;
-
-function tick(now){
-  var dt = Math.min(100, now - (lastTick || now));
-  lastTick = now;
-  var k = 0.16;
-  shown += (target - shown) * (1 - Math.pow(1 - k, dt / 16.667));
-
-  /* band one's one time load ramp, which hands over to scroll */
-  if(loadK < 1){
-    if(!loadStart) loadStart = now;
-    loadK = clamp((now - loadStart) / 900, 0, 1);
-  }
-
-  var settled = Math.abs(target - shown) < 0.0005 && loadK >= 1;
-  if(settled){
-    shown = target; rafId = null; lastTick = 0;
+function copyEmail(){
+  var email = 'eyax249@gmail.com';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(email).then(function(){
+      showToast(lang === 'ar' ? 'تم نسخ البريد: eyax249@gmail.com' : 'Copied: eyax249@gmail.com');
+    }).catch(function(){
+      showToast(email);
+    });
   } else {
-    rafId = requestAnimationFrame(tick);
-  }
-  if(video.duration) requestSeek(shown * video.duration);
-  updateCaptions(shown);
-}
-
-function onScroll(){
-  target = heroProgress();
-  if(rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
-}
-
-/* ---------- captions, delta gated ---------- */
-function updateCaptions(p){
-  for(var i = 0; i < bands.length; i++){
-    var B = bands[i];
-    var f = Math.min(0.02, (B.b - B.a) / 3);
-    var inFade  = (i === 0) ? 1 : smoothstep(p, B.a, B.a + f);
-    var outFade = (i === bands.length - 1) ? 1 : (1 - smoothstep(p, B.b - f, B.b));
-    var op = inFade * outFade;
-
-    var ramp = B.ramp || Math.min(0.025, (B.b - B.a) * 0.35);
-    var k = clamp((p - B.a) / ramp, 0, 1);
-    if(i === 0) k = Math.max(k, loadK);
-
-    if(Math.abs(op - B.op) > 0.004){
-      B.op = op;
-      B.node.style.opacity = op.toFixed(3);
-      var on = op > 0.02;
-      if(on !== B.node.classList.contains('on')) B.node.classList.toggle('on', on);
-    }
-    if(Math.abs(k - B.k) > 0.008){
-      B.k = k;
-      B.node.style.setProperty('--k', k.toFixed(3));
-      if(B.node.classList.contains('settle')){
-        B.node.style.setProperty('--ks', clamp((k - 0.5) * 2.6, 0, 1).toFixed(3));
-        B.node.style.setProperty('--kb', clamp((k - 0.72) * 4, 0, 1).toFixed(3));
-      }
-    }
-  }
-  if(cue){
-    var hide = p > 0.03;
-    if(hide !== cue.classList.contains('hide')) cue.classList.toggle('hide', hide);
+    showToast(email);
   }
 }
 
-/* ---------- the streamed blob with an honest ring ---------- */
-var heroStarted = false;
-function initHeroOnce(){
-  if(heroStarted) return;
-  heroStarted = true;
-
-  poster.style.backgroundImage = "url('" + POSTER_URL + "')";
-
-  var kicked = false;
-  function startBlobFetch(){
-    if(kicked) return;
-    kicked = true;
-    loader.classList.add('on');
-    loadHeroBlob().catch(failVideo);
-  }
-  var pi = new Image();
-  pi.onload = startBlobFetch;
-  pi.onerror = startBlobFetch;
-  pi.src = POSTER_URL;
-  setTimeout(startBlobFetch, 4000);
-}
-
-function loadHeroBlob(){
-  var ctrl = new AbortController();
-  var watchdog = setTimeout(function(){ ctrl.abort(); }, 20000);
-
-  return fetch(VIDEO_URL, { priority:'low', signal: ctrl.signal }).then(function(res){
-    if(!res.ok) throw new Error('http ' + res.status);
-    var total = Number(res.headers.get('Content-Length')) || VIDEO_BYTES;
-    var reader = res.body.getReader();
-    var chunks = [], got = 0, lastRing = 0;
-
-    function pump(){
-      return reader.read().then(function(r){
-        if(r.done) return;
-        clearTimeout(watchdog);
-        watchdog = setTimeout(function(){ ctrl.abort(); }, 20000);
-        chunks.push(r.value);
-        got += r.value.length;
-        var frac = Math.min(1, got / total);
-        var now = performance.now();
-        if(now - lastRing > 100 || frac === 1){
-          lastRing = now;
-          ring.style.setProperty('--ld', Math.round(126 * (1 - frac)));
-        }
-        return pump();
-      });
-    }
-
-    return pump().then(function(){
-      clearTimeout(watchdog);
-      ring.style.setProperty('--ld', 0);
-      video.src = URL.createObjectURL(new Blob(chunks));
-      video.load();
-      video.addEventListener('canplay', function(){
-        requestSeek(heroProgress() * video.duration);
-        stage.classList.add('video-ready');
-        loader.classList.remove('on');
-      }, { once:true });
+function initInteractions(){
+  /* Case tabs */
+  $$('.case-tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var id = tab.getAttribute('data-case');
+      $$('.case-tab').forEach(function(t){ t.classList.toggle('active', t === tab); t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      $$('.case-panel').forEach(function(p){ p.classList.toggle('active', p.id === 'case-' + id); });
     });
   });
-}
 
-function failVideo(){
-  loader.classList.remove('on');
-  stage.classList.add('video-failed');
-}
-
-/* ---------- the five static hero gates, kept live ---------- */
-var GATES = [
-  '(max-width: 720px)',
-  '(orientation: portrait) and (max-width: 1024px)',
-  '(orientation: portrait) and (pointer: coarse)',
-  '(orientation: landscape) and (pointer: coarse) and (max-height: 560px)',
-  '(prefers-reduced-motion: reduce)'
-];
-var MQLS = GATES.map(function(q){ return matchMedia(q); });
-var scrubOn = false;
-
-function enableScrub(){
-  if(scrubOn) return;
-  scrubOn = true;
-  initHeroOnce();
-  window.addEventListener('scroll', onScroll, { passive:true });
-  bands.forEach(function(b){ b.op = -1; b.k = -1; });
-  unpinFinalStates();
-  updateCaptions(heroProgress());
-  onScroll();
-}
-function disableScrub(){
-  if(!scrubOn) return;
-  scrubOn = false;
-  window.removeEventListener('scroll', onScroll);
-  if(rafId !== null){ cancelAnimationFrame(rafId); rafId = null; }
-}
-function applyHeroMode(){
-  if(MQLS.some(function(m){ return m.matches; })){
-    disableScrub();
-    /* the static hero still needs its picture */
-    if(!poster.style.backgroundImage){
-      poster.style.backgroundImage = "url('assets/hero-ending.jpg')";
-    }
-  } else {
-    enableScrub();
-  }
-}
-MQLS.forEach(function(m){ m.addEventListener('change', applyHeroMode); });
-
-if(hero){
-  new IntersectionObserver(function(es){
-    heroOnScreen = es[0].isIntersecting;
-    if(heroOnScreen && scrubOn && rafId === null) rafId = requestAnimationFrame(tick);
-  }, { rootMargin:'120px' }).observe(hero);
-}
-
-/* ==========================================================================
-   THE SPINE: a sounding line drawn down the career
-   ========================================================================== */
-var spine = $('#spine'), spineDraw = $('#spineDraw'), spineNodes = $('#spineNodes');
-var YEARS = ['2016','2018','2020','2022','2024','2026'];
-var nodeEls = [];
-
-function buildSpine(){
-  spineNodes.innerHTML = '';
-  nodeEls = [];
-  YEARS.forEach(function(y, i){
-    var n = el('div','spine-node');
-    n.style.top = (8 + (i / (YEARS.length - 1)) * 84).toFixed(2) + '%';
-    n.appendChild(el('div','spine-dot'));
-    n.appendChild(el('div','spine-year', y));
-    spineNodes.appendChild(n);
-    nodeEls.push({ el:n, at: 0.08 + (i / (YEARS.length - 1)) * 0.84, lit:false });
+  /* Archive filter */
+  $$('.af-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var cat = b.getAttribute('data-cat');
+      $$('.af-btn').forEach(function(x){ x.classList.toggle('active', x === b); });
+      $$('.arc-link').forEach(function(l){ l.classList.toggle('hidden', cat !== 'all' && l.getAttribute('data-cat') !== cat); });
+    });
   });
-}
 
-function placeSpine(){
-  if(!spine || !hero) return;
-  var foot = $('.foot');
-  var top = hero.offsetHeight;
-  var bottom = foot ? foot.offsetTop : document.body.scrollHeight;
-  spine.style.top = top + 'px';
-  spine.style.height = Math.max(0, bottom - top) + 'px';
-}
-
-var lastSp = -1;
-var spinePinned = false;
-function updateSpine(){
-  /* while pinned for reduced motion the scroll drive must not write over the final state */
-  if(!spine || spinePinned) return;
-  var r = spine.getBoundingClientRect();
-  var vh = window.innerHeight;
-  var sp = clamp((vh * 0.62 - r.top) / Math.max(1, r.height), 0, 1);
-  if(Math.abs(sp - lastSp) > 0.004){
-    lastSp = sp;
-    spine.style.setProperty('--sp', sp.toFixed(3));
-    nodeEls.forEach(function(n){
-      var lit = sp >= n.at;
-      if(lit !== n.lit){ n.lit = lit; n.el.classList.toggle('lit', lit); }
+  /* Career accordion */
+  $$('.role-item').forEach(function(item){
+    var trig = $('.role-trigger', item), det = $('.role-details', item);
+    if(item.classList.contains('open')) det.style.height = det.scrollHeight + 'px';
+    trig.addEventListener('click', function(){
+      var open = item.classList.toggle('open');
+      trig.setAttribute('aria-expanded', open ? 'true' : 'false');
+      det.style.height = open ? (det.scrollHeight + 'px') : '0px';
     });
-  }
-}
+  });
 
-/* ==========================================================================
-   ENTRANCES
-   ========================================================================== */
-function initEntrances(){
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(!e.isIntersecting) return;
-      e.target.classList.add('in');
-      io.unobserve(e.target);
-      /* retire the stagger once the entrance has played */
-      setTimeout(function(){ e.target.classList.add('done'); }, 1200);
-    });
-  }, { rootMargin:'0px 0px -12% 0px', threshold:0.08 });
-  $$('.sec').forEach(function(s){ io.observe(s); });
-}
-
-/* ==========================================================================
-   FAQ
-   ========================================================================== */
-function initFaq(){
+  /* FAQ */
   $$('.qitem').forEach(function(item){
     var btn = $('.qbtn', item), ans = $('.qans', item);
     btn.addEventListener('click', function(){
@@ -933,180 +820,125 @@ function initFaq(){
       ans.style.height = open ? (ans.scrollHeight + 'px') : '0px';
     });
   });
-  window.addEventListener('resize', function(){
-    $$('.qitem.open').forEach(function(i){
-      $('.qans', i).style.height = $('.qans', i).scrollHeight + 'px';
-    });
-  });
-}
 
-/* ==========================================================================
-   THE ONE INTERACTIVE MOMENT: hold to open the study
-   ========================================================================== */
-var holdV = 0, holding = false, holdRaf = null, holdLast = 0, holdDone = false;
-function initHold(){
+  /* Hold-to-unlock study */
   var btn = $('#holdBtn'), figsBox = $('#studyFigs');
-  if(!btn || !figsBox) return;
-  var figs = $$('.fig', figsBox);
-  var label = $('span', btn);
-
-  function paint(){
-    btn.style.setProperty('--h', holdV.toFixed(3));
-    figsBox.style.setProperty('--h', holdV.toFixed(3));
-    figs.forEach(function(f, i){
-      var lit = holdV >= 0.34 + i * 0.22;
-      if(lit !== f.classList.contains('lit')) f.classList.toggle('lit', lit);
-    });
-    if(holdDone !== btn.classList.contains('done')){
-      btn.classList.toggle('done', holdDone);
-      btn.setAttribute('aria-pressed', holdDone ? 'true' : 'false');
+  if(btn && figsBox){
+    var label = $('span', btn);
+    var holdV = 0, holding = false, raf = null, last = 0, done = false;
+    function paint(){
+      btn.style.setProperty('--h', holdV.toFixed(3));
+      figsBox.style.setProperty('--h', holdV.toFixed(3));
+      btn.classList.toggle('done', done);
+      var want = label.getAttribute('data-' + lang + (done ? '-done' : ''));
+      if(want) label.textContent = want;
     }
-    var want = label.getAttribute('data-' + lang + (holdDone ? '-done' : ''));
-    if(want && label.textContent !== want) label.textContent = want;
-  }
-
-  function loop(now){
-    var dt = Math.min(64, now - (holdLast || now));
-    holdLast = now;
-    var dir = holding ? 1 : -1;
-    var speed = holding ? 0.00085 : 0.0016;
-    holdV = clamp(holdV + dir * speed * dt, 0, 1);
-    /* once it is open it stays open: the visitor's effort has to earn something that lasts */
-    if(holdV >= 1) holdDone = true;
-    paint();
-    var keep = holdDone ? false : ((holding && holdV < 1) || (!holding && holdV > 0));
-    if(keep){
-      holdRaf = requestAnimationFrame(loop);
-    } else {
-      holdRaf = null; holdLast = 0;
+    function loop(now){
+      var dt = Math.min(64, now - (last || now)); last = now;
+      holdV = clamp(holdV + (holding ? 1 : -1) * (holding ? 0.0011 : 0.0018) * dt, 0, 1);
+      if(holdV >= 1) done = true;
+      paint();
+      if(!done && ((holding && holdV < 1) || (!holding && holdV > 0))) raf = requestAnimationFrame(loop);
+      else { raf = null; last = 0; }
     }
-  }
-  function start(e){
-    if(e.cancelable) e.preventDefault();
-    if(holdDone) return;
-    holding = true;
-    if(holdRaf === null) holdRaf = requestAnimationFrame(loop);
-  }
-  function end(){
-    holding = false;
-    if(holdDone) return;
-    if(holdRaf === null && holdV > 0) holdRaf = requestAnimationFrame(loop);
+    btn.addEventListener('pointerdown', function(e){ if(e.cancelable) e.preventDefault(); if(!done){ holding = true; if(!raf) raf = requestAnimationFrame(loop); } });
+    window.addEventListener('pointerup', function(){ holding = false; if(!done && !raf && holdV > 0) raf = requestAnimationFrame(loop); });
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ holdV = 1; done = true; paint(); }
+    holdApi = { repaint: paint };
   }
 
-  btn.addEventListener('pointerdown', start);
-  window.addEventListener('pointerup', end);
-  window.addEventListener('pointercancel', end);
-  btn.addEventListener('keydown', function(e){
-    if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); start(e); }
+  /* Copy buttons (Hero outline pill + Contact button) */
+  var hCopy = $('#heroCopyBtn'), cCopy = $('#copyEmailBtn');
+  if(hCopy) hCopy.addEventListener('click', copyEmail);
+  if(cCopy) cCopy.addEventListener('click', copyEmail);
+
+  /* Contact form */
+  function getForm(){
+    var n = $('#f-name').value.trim(), co = $('#f-company').value.trim(), m = $('#f-msg').value.trim();
+    if(!n || !m){ (!n ? $('#f-name') : $('#f-msg')).focus(); showToast(lang === 'ar' ? 'يرجى إدخال الاسم والرسالة' : 'Please enter your name & message'); return null; }
+    return { n: n, co: co, m: m };
+  }
+  var waBtn = $('#sendWaBtn');
+  if(waBtn) waBtn.addEventListener('click', function(){
+    var v = getForm(); if(!v) return;
+    var txt = (lang === 'ar' ? 'مرحبًا إياد،\nالاسم: ' : 'Hello Eyad,\nName: ') + v.n + (v.co ? '\n' + v.co : '') + '\n\n' + v.m;
+    window.open('https://wa.me/966592498289?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+    var st = $('#formStatus'); st.hidden = false;
+    st.textContent = lang === 'ar' ? 'تم فتح واتساب برسالتك الجاهزة.' : 'WhatsApp opened with your message ready.';
   });
-  btn.addEventListener('keyup', function(e){
-    if(e.key === ' ' || e.key === 'Enter') end();
-  });
-
-  /* reduced motion gets the finished state with no hold required */
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-    holdV = 1; holdDone = true; paint();
-  }
-  holdApi = {
-    set: function(v){ holdV = v; if(v >= 1) holdDone = true; paint(); },
-    repaint: paint
-  };
-}
-var holdApi = null;
-
-/* ==========================================================================
-   FORM: composes a real email, says so plainly
-   ========================================================================== */
-function initForm(){
-  var f = $('#cform');
-  if(!f) return;
-  f.addEventListener('submit', function(e){
+  var form = $('#contactForm');
+  if(form) form.addEventListener('submit', function(e){
     e.preventDefault();
-    var name = $('#f-name').value.trim();
-    var co   = $('#f-company').value.trim();
-    var msg  = $('#f-msg').value.trim();
-    if(!name || !msg){
-      (!name ? $('#f-name') : $('#f-msg')).focus();
-      return;
-    }
-    var subject = (lang === 'ar' ? 'رسالة من الموقع · ' : 'Message from your site · ') + name + (co ? ' · ' + co : '');
-    var body = (lang === 'ar'
-      ? ('الاسم: ' + name + '\nالشركة: ' + (co || 'لم تُذكر') + '\n\n' + msg)
-      : ('Name: ' + name + '\nCompany: ' + (co || 'not given') + '\n\n' + msg));
-    var done = $('#fdone');
-    done.hidden = false;
-    done.textContent = done.getAttribute('data-' + lang);
-    window.location.href = 'mailto:eyax249@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    var v = getForm(); if(!v) return;
+    window.location.href = 'mailto:eyax249@gmail.com?subject=' + encodeURIComponent('eyax249.com · ' + v.n) + '&body=' + encodeURIComponent(v.n + (v.co ? '\n' + v.co : '') + '\n\n' + v.m);
+    var st = $('#formStatus'); st.hidden = false;
+    st.textContent = lang === 'ar' ? 'تم فتح تطبيق البريد برسالتك الجاهزة.' : 'Email app opened with your message ready.';
   });
-}
 
-/* ==========================================================================
-   REDUCED MOTION, honored live and in both directions
-   ========================================================================== */
-function pinToFinalStates(){
-  disableScrub();
-  document.documentElement.classList.add('pinned');
-  $$('.sec').forEach(function(s){ s.classList.add('in','done'); });
-  if(spine){
-    spinePinned = true;
-    spine.style.setProperty('--sp','1');
-    nodeEls.forEach(function(n){ n.lit = true; n.el.classList.add('lit'); });
-    lastSp = 1;
+  /* Mobile Hamburger & Overlay */
+  var burger = $('#menuBtn'), overlay = $('#mobileOverlay');
+  if(burger && overlay){
+    function setMenu(open){
+      burger.classList.toggle('open', open);
+      overlay.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+    burger.addEventListener('click', function(){ setMenu(!overlay.classList.contains('open')); });
+    $$('a', overlay).forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
   }
-  if(holdApi) holdApi.set(1);
+
+  /* Scroll reveals + navbar solid + proof counter */
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reveals = $$('.reveal');
+  if(reduced){
+    reveals.forEach(function(r){ r.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    reveals.forEach(function(r){ io.observe(r); });
+  }
+
+  var topbar = $('#topbar');
+  window.addEventListener('scroll', function(){
+    topbar.classList.toggle('scrolled', window.scrollY > 40);
+  }, { passive: true });
+
+  /* Card hover spotlight */
+  if(matchMedia('(pointer: fine)').matches && !reduced){
+    document.addEventListener('pointermove', function(e){
+      var card = e.target.closest ? e.target.closest('.spot-card') : null;
+      if(!card) return;
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+    }, { passive: true });
+  }
 }
-function unpinFinalStates(){
-  document.documentElement.classList.remove('pinned');
-  spinePinned = false;
-  lastSp = -1;
-  updateSpine();
-}
-matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function(e){
-  if(e.matches) pinToFinalStates();
-  else applyHeroMode();
-});
 
 /* ==========================================================================
    BOOT
    ========================================================================== */
 function boot(){
-  render();
-  buildSpine();
-  applyLang();
-  initEntrances();
-  initFaq();
-  initHold();
-  initForm();
-  placeSpine();
-  applyHeroMode();
+  renderAll();
+  initInteractions();
+  initMouseScrub();
+  applyLang(true);
 
-  $('#langbtn').addEventListener('click', function(){
-    lang = (lang === 'ar') ? 'en' : 'ar';
-    applyLang();
-  });
-
-  var topbar = $('#topbar');
-  var lastSolid = null;
-  function pageScroll(){
-    var solid = window.scrollY > 40;
-    if(solid !== lastSolid){ lastSolid = solid; topbar.classList.toggle('solid', solid); }
-    updateSpine();
+  /* Action pills fade-in + slide-up 400ms after page load (independent of typewriter!) */
+  var pills = $('#heroPills');
+  if(pills){
+    setTimeout(function(){ pills.classList.add('visible'); }, 400);
   }
-  window.addEventListener('scroll', pageScroll, { passive:true });
-  pageScroll();
 
-  var rt = null;
-  window.addEventListener('resize', function(){
-    clearTimeout(rt);
-    rt = setTimeout(function(){ placeSpine(); updateSpine(); }, 120);
-  });
-  window.addEventListener('load', function(){ placeSpine(); updateSpine(); });
-
-  document.addEventListener('visibilitychange', function(){
-    document.body.classList.toggle('paused', document.hidden);
+  $('#langBtn').addEventListener('click', function(){
+    lang = (lang === 'ar') ? 'en' : 'ar';
+    applyLang(true);
   });
 
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) pinToFinalStates();
+  window.addEventListener('resize', recalcOpenHeights);
 }
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
