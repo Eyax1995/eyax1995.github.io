@@ -22,8 +22,8 @@ var DATA = {
   proof: [
     { num: 12, suffix: '+', display: '12+',
       label: { ar: 'سنة في قيادة التطوير والفرق التجارية', en: 'Years leading commercial teams & growth' },
-      src: { ar: 'أحد عشر دورًا قياديًا وتشغيليًا في السوق السعودي', en: 'Eleven leadership & commercial roles in Saudi Arabia' } },
-    { num: 62, suffix: '%', display: '62%',
+      src: { ar: 'اثنا عشر دورًا قياديًا وتشغيليًا في السوق السعودي', en: 'Twelve leadership & commercial roles in Saudi Arabia' } },
+    { num: 99, suffix: '%+', display: '99%+',
       label: { ar: 'نمو الحصة السوقية للمنتجات أمام المنافسين', en: 'Product market share growth vs. competitors' },
       src: { ar: 'حلول كير · عبر نون وأمازون وترينديول وسلة', en: 'Hulul Care · across Noon, Amazon, Trendyol & Salla' } },
     { num: 1500, suffix: '+', display: '1,500+',
@@ -31,7 +31,10 @@ var DATA = {
       src: { ar: 'حلول كير · محفظة متعددة العلامات مع نمو 95%+ في الطلبات', en: 'Hulul Care · multi-brand portfolio with 95%+ order growth' } },
     { num: 4700, suffix: '+', display: '4,700+',
       label: { ar: 'جهة اتصال تجارية و900+ نشاط فعّال', en: 'Business contacts & 900+ active companies' },
-      src: { ar: 'بُنيت في وكالة عقال وموثقة في شراكة EventX', en: 'Built at Aqaal Agency, documented in EventX partnership' } }
+      src: { ar: 'بُنيت في وكالة عقال وموثقة في شراكة EventX', en: 'Built at Aqaal Agency, documented in EventX partnership' } },
+    { num: 620, suffix: '', display: '620',
+      label: { ar: 'تعديلًا منشورًا على منصة تشغيل بنيتها في ثلاثة أشهر', en: 'Shipped changes to an operating platform I built in three months' },
+      src: { ar: 'سجل المستودع · 16 سبتمبر حتى 12 ديسمبر 2026', en: 'Repository history · 16 Sep to 12 Dec 2026' } }
   ],
 
   pillars: [
@@ -77,10 +80,37 @@ var DATA = {
         { ar: 'فحوصات رقمية ومقارنات معيارية', en: 'Digital audits & sector benchmarking' },
         { ar: 'Adobe Creative Suite & Office المتقدم', en: 'Adobe Creative Suite & Advanced Office' },
         { ar: 'لوحات مؤشرات الأداء (KPI Dashboards)', en: 'KPI dashboards & board reporting' }
+      ] },
+    { group: { ar: 'الأنظمة والأتمتة', en: 'Systems & Automation' },
+      items: [
+        { ar: 'بناء منصات التشغيل بالذكاء الاصطناعي', en: 'Building operating platforms with AI' },
+        { ar: 'أتمتة واتساب والمبيعات والتحصيل', en: 'WhatsApp, sales & collection automation' },
+        { ar: 'سير الاعتمادات والصلاحيات والتدقيق', en: 'Approval flows, permissions & audit trails' },
+        { ar: 'ربط المنصات ببعضها', en: 'Connecting platforms to each other' }
       ] }
   ],
 
   cases: [
+    { id: 'platform', tab: { ar: 'منصة التشغيل', en: 'Operating Platform' },
+      org: { ar: 'دراسة حالة · وكالة تسويق في جدة', en: 'Case study · A Jeddah marketing agency' }, yr: '2026',
+      title: { ar: 'منصة تشغيل لوكالة تسويق في جدة · بُنيت من الصفر في ثلاثة أشهر', en: 'An operating platform for a Jeddah marketing agency · built from zero in three months' },
+      beats: [
+        { h: { ar: 'التحدي التشغيلي', en: 'The Situation' },
+          p: { ar: 'وكالة تسويق ضمن مجموعة متعددة القطاعات، تعمل بين واتساب وجداول متفرقة وأدوات اشتراك لا تتحدث مع بعضها. لا مكان واحد يجيب: أين العميل الآن، ومن ينتظر قرار من، وكم حُصّل فعلًا.', en: 'A marketing agency inside a multi-sector group, running on WhatsApp, scattered spreadsheets and subscription tools that did not talk to each other. Nowhere answered: where is this client now, who is waiting on whose decision, and what has actually been collected.' } },
+        { h: { ar: 'الهيكلة والتنفيذ', en: 'What I Built' },
+          p: { ar: 'قدتُ بناء منصة تشغيل كاملة بالذكاء الاصطناعي، وكتبتُ كل قاعدة عمل فيها بنفسي: من أول رسالة واتساب إلى عرض السعر الموقّع إلكترونيًا، والعقد، والفاتورة، والتحصيل، والمحتوى واعتماده ونشره على تسع منصات، وبوابات للعملاء والمناديب، ومحاسبة وموارد بشرية لكيانين، وجسور موقّعة مع منصات المجموعة الأخرى.', en: 'I led the build of a complete operating platform with AI and wrote every business rule in it myself: from the first WhatsApp message to an e-signed quote, contract, invoice and collection, through content approval and publishing to nine platforms, client and sales-rep portals, accounting and HR for two legal entities, and signed bridges to the group’s other platforms.' } },
+        { h: { ar: 'الأثر والنتيجة', en: 'The Outcome' },
+          p: { ar: 'نظام واحد يشغّل القطاع يوميًا لفريق بثمانية أدوار وصلاحيات، بدل أكثر من أداة اشتراك. كل قرار مالي يمر بتوقيع وسجل تدقيق، وكل رقم في التقارير محسوب من المستند لا مكتوب باليد.', en: 'One system running the sector every day for a team with eight roles and permission levels, in place of several subscription tools. Every financial decision passes a signature and an audit log, and every report figure is computed from the source document, never typed in.' } }
+      ],
+      hasStudy: false,
+      figs: [
+        { v: '620', badge: 'doc', p: { ar: 'تعديلًا منشورًا في 88 يومًا', en: 'Changes shipped in 88 days' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '138', badge: 'doc', p: { ar: 'وحدة برمجية · 89 للخادم و49 للواجهة', en: 'Code modules · 89 server, 49 interface' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '49', badge: 'doc', p: { ar: 'ترقية لقاعدة البيانات بلا توقف للخدمة', en: 'Database upgrades with no downtime' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '24', badge: 'doc', p: { ar: 'حزمة اختبار آلي تتجاوز ألف فحص', en: 'Automated test suites, over a thousand checks' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '9', badge: 'doc', p: { ar: 'منصات تواصل تُنشر عليها مباشرة', en: 'Social platforms published to directly' }, b: { ar: 'موثّق', en: 'Documented' } },
+        { v: '84 / 110', badge: 'doc', p: { ar: 'من العملاء المحتملين وصلوا عبر واتساب وسُجّلوا آليًا', en: 'Leads arrived via WhatsApp and were logged automatically' }, b: { ar: 'موثّق', en: 'Documented' } }
+      ] },
     { id: 'rafidain', tab: { ar: 'ليالي الرافدين', en: 'Rafidain Nights' },
       org: { ar: 'وكالة عقال (Aqaal) · دراسة استثمارية', en: 'Aqaal Agency · Investment Study' }, yr: '2026',
       title: { ar: 'ليالي الرافدين · تحويل فكرة حفل إلى قرار استثماري محسوب', en: 'Rafidain Nights · Turning a concert pitch into a bankable investment case' },
@@ -148,11 +178,21 @@ var DATA = {
   ],
 
   roles: [
-    { when: { ar: '2026 – الآن', en: '2026 – Present' }, now: true, defaultOpen: true,
-      role: { ar: 'تطوير الأعمال والقيادة التجارية', en: 'Business Development & Commercial Leadership' },
+    { when: { ar: 'سبتمبر 2026 – الآن', en: 'Sep 2026 – Present' }, now: true, defaultOpen: true,
+      role: { ar: 'مدير قطاع التسويق', en: 'Head of the Marketing Sector' },
       org: { ar: 'نُبل وابتكار · جدة', en: 'Nubl & Ibtikar · Jeddah' },
-      bullets: [{ ar: 'قيادة تطوير الأعمال والشراكات الاستراتيجية وتوسيع المحفظة التجارية والعملاء ضمن منظومة نُبل وابتكار في جدة.', en: 'Driving business development, strategic partnerships, and commercial expansion at Nubl & Ibtikar in Jeddah.' }] },
-    { when: { ar: '2026', en: '2026' }, defaultOpen: true,
+      bullets: [
+        { ar: 'قيادة قطاع التسويق: المبيعات والعملاء والمحتوى والحملات والفريق.', en: 'Leading the marketing sector: sales, clients, content, campaigns and the team.' },
+        { ar: 'تصميم وقيادة بناء منصة التشغيل الكاملة للقطاع بالذكاء الاصطناعي خلال ثلاثة أشهر (620 تعديلًا منشورًا، 138 وحدة، 24 حزمة اختبار).', en: 'Designed and led the AI-assisted build of the sector’s full operating platform in three months (620 shipped changes, 138 modules, 24 test suites).' }
+      ] },
+    { when: { ar: 'سبتمبر 2026 – الآن', en: 'Sep 2026 – Present' }, now: true,
+      role: { ar: 'مدير التطوير للقطاعات والكيان الأم', en: 'Director of Development, all sectors & parent company' },
+      org: { ar: 'نُبل وابتكار · جدة', en: 'Nubl & Ibtikar · Jeddah' },
+      bullets: [
+        { ar: 'تطوير الأعمال والأنظمة على مستوى قطاعات المجموعة والكيان الأم.', en: 'Business and systems development across the group’s sectors and the parent company.' },
+        { ar: 'ربط منصات المجموعة بجسور موقّعة لاعتمادات الرئيس التنفيذي وطلبات الصرف وتوقيع العقود.', en: 'Connected the group’s platforms through signed bridges for CEO approvals, purchase requests and contract signing.' }
+      ] },
+    { when: { ar: '2026 – سبتمبر 2026', en: '2026 – Sep 2026' },
       role: { ar: 'مدير المشاريع والتطوير', en: 'Projects & Development Manager' },
       org: { ar: 'وكالة عقال (3qal.sa) — تابعة لبولد براند · جدة', en: 'Aqaal Agency (3qal.sa) — a Bold Brand company · Jeddah' },
       bullets: [
@@ -160,7 +200,7 @@ var DATA = {
         { ar: 'إعداد دراسة استثمارية متكاملة لمشروع ترفيهي كبير (4 سيناريوهات مالية، تحليل حساسية، قمع تسويق وCAC).', en: 'Authored a full investment feasibility study (4 scenarios, sensitivity testing, full-funnel CAC).' },
         { ar: 'هيكلة شراكة استراتيجية B2B عبر قاعدة علاقات تضم 4,700+ جهة و900+ نشاط تجاري.', en: 'Structured a B2B strategic partnership leveraging a 4,700+ contact / 900+ business network.' }
       ] },
-    { when: { ar: '2026', en: '2026' },
+    { when: { ar: 'يونيو – سبتمبر 2026', en: 'Jun – Sep 2026' },
       role: { ar: 'مدير التطوير', en: 'Development Director' },
       org: { ar: 'بولد براند · السعودية', en: 'Bold Brand · Saudi Arabia' },
       bullets: [
@@ -172,7 +212,7 @@ var DATA = {
       org: { ar: 'شركة حلول كير · جدة', en: 'Hulul Care · Jeddah' },
       bullets: [
         { ar: 'إدارة أكثر من 1,500 صنف ومنتج على نون وترينديول وأمازون وسلة.', en: 'Managed 1,500+ SKUs across Noon, Trendyol, Amazon, and Salla.' },
-        { ar: 'نمو 95%+ في الطلبات والمبيعات ونمو 62% في الحصة السوقية مقابل المنافسين.', en: 'Delivered 95%+ order/sales growth and 62% market share growth vs. competitors.' }
+        { ar: 'نمو 95%+ في الطلبات والمبيعات ونمو تجاوز 99% في الحصة السوقية مقابل المنافسين.', en: 'Delivered 95%+ order/sales growth and 99%+ market share growth vs. competitors.' }
       ] },
     { when: { ar: 'خبرة قيادية', en: 'Leadership Role' },
       role: { ar: 'مدير التسويق', en: 'Marketing Manager' },
@@ -249,6 +289,8 @@ var DATA = {
       a: { ar: 'نعم. كل رقم على هذه الصفحة يذكر مصدره المباشر، وأي رقم لم أستطع توثيقه لم أضعه. يمكنك طلب الدراسة أو الملف التنفيذي خلف أي رقم.', en: 'Yes. Every metric names its exact source, and unverified numbers are intentionally excluded.' } },
     { q: { ar: 'عملتَ في الوكالات والسلع الاستهلاكية والتجارة الإلكترونية؛ ما هويتك المهنية الأساسية؟', en: 'You span agencies, FMCG, and e-commerce. What is your core discipline?' },
       a: { ar: 'قيادة تجارية وتطوير أعمال. القطاع يتغير، لكن الجوهر واحد: اكتشاف الفرصة، بناء الجدوى، إغلاق الشراكة، ثم تشغيل محرك النمو على الأرض.', en: 'Commercial leadership. Industries shift, the discipline stays constant: spot the opening, build the financial case, close it, and run execution.' } },
+    { q: { ar: 'هل بنيتَ المنصة بنفسك؟', en: 'Did you build the platform yourself?' },
+      a: { ar: 'صممتُها وأدرتُ بناءها بالذكاء الاصطناعي، وكل قاعدة عمل فيها قراري. لستُ مبرمجًا تقليديًا، وهذا بالضبط ما تغيّر: من يفهم العمل يستطيع الآن أن يبني نظامه.', en: 'I designed it and directed its build with AI, and every business rule in it is my decision. I am not a traditional programmer, and that is exactly what changed: the person who understands the business can now build its system.' } },
     { q: { ar: 'ما نوع الفرص التي ترحب بمناقشتها الآن؟', en: 'What collaborations or roles are you open to?' },
       a: { ar: 'الشراكات الاستراتيجية، تطوير الأعمال، التوسع التجاري، وبناء العلامات في السوق السعودي والخليجي.', en: 'Strategic partnerships, business development, commercial expansion, and brand building across KSA & GCC.' } },
     { q: { ar: 'هل تعمل وتقدم العروض بالعربية والإنجليزية؟', en: 'Do you operate in both Arabic and English?' },
@@ -521,6 +563,19 @@ function renderAll(){
       });
       drawer.appendChild(figs);
       panel.appendChild(drawer);
+    } else if(c.figs){
+      var sd = el('div', 'study-drawer');
+      var sf = el('div', 'study-figs');
+      sf.style.setProperty('--h', '1');
+      c.figs.forEach(function(f){
+        var fg = el('div', 'sfig');
+        fg.appendChild(el('strong', 'num', f.v));
+        fg.appendChild(bi('p', null, f.p));
+        fg.appendChild(bi('span', 'sbadge ' + f.badge, f.b));
+        sf.appendChild(fg);
+      });
+      sd.appendChild(sf);
+      panel.appendChild(sd);
     }
     stage.appendChild(panel);
   });
