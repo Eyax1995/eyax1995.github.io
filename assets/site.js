@@ -180,14 +180,14 @@ var DATA = {
   roles: [
     { when: { ar: 'سبتمبر 2026 – الآن', en: 'Sep 2026 – Present' }, now: true, defaultOpen: true,
       role: { ar: 'مدير قطاع التسويق', en: 'Head of the Marketing Sector' },
-      org: { ar: 'نُبل وابتكار · جدة', en: 'Nubl & Ibtikar · Jeddah' },
+      org: { ar: 'مجموعة تجارية متعددة القطاعات · جدة', en: 'A multi-sector business group · Jeddah' },
       bullets: [
         { ar: 'قيادة قطاع التسويق: المبيعات والعملاء والمحتوى والحملات والفريق.', en: 'Leading the marketing sector: sales, clients, content, campaigns and the team.' },
         { ar: 'تصميم وقيادة بناء منصة التشغيل الكاملة للقطاع بالذكاء الاصطناعي خلال ثلاثة أشهر (620 تعديلًا منشورًا، 138 وحدة، 24 حزمة اختبار).', en: 'Designed and led the AI-assisted build of the sector’s full operating platform in three months (620 shipped changes, 138 modules, 24 test suites).' }
       ] },
     { when: { ar: 'سبتمبر 2026 – الآن', en: 'Sep 2026 – Present' }, now: true,
       role: { ar: 'مدير التطوير للقطاعات والكيان الأم', en: 'Director of Development, all sectors & parent company' },
-      org: { ar: 'نُبل وابتكار · جدة', en: 'Nubl & Ibtikar · Jeddah' },
+      org: { ar: 'مجموعة تجارية متعددة القطاعات · جدة', en: 'A multi-sector business group · Jeddah' },
       bullets: [
         { ar: 'تطوير الأعمال والأنظمة على مستوى قطاعات المجموعة والكيان الأم.', en: 'Business and systems development across the group’s sectors and the parent company.' },
         { ar: 'ربط منصات المجموعة بجسور موقّعة لاعتمادات الرئيس التنفيذي وطلبات الصرف وتوقيع العقود.', en: 'Connected the group’s platforms through signed bridges for CEO approvals, purchase requests and contract signing.' }
@@ -254,7 +254,6 @@ var DATA = {
   ],
 
   brands: [
-    { mark: 'ن', n: { ar: 'نُبل وابتكار', en: 'Nubl & Ibtikar' }, t: { ar: 'المقر الحالي · جدة', en: 'Current · Jeddah' } },
     { logo: 'assets/img/brands/aqaal.svg', mark: 'ع', n: { ar: 'وكالة عقال', en: 'Aqaal Agency' }, t: { ar: 'تطوير أعمال وقيادة مشاريع', en: 'Projects & BD leadership' } },
     { logo: 'assets/img/brands/boldbrand.png', mark: 'B', n: { ar: 'بولد براند', en: 'Bold Brand' }, t: { ar: 'إدارة التطوير والتأسيس', en: 'Development director' } },
     { logo: 'assets/img/brands/hululcare.png', mark: 'HC', n: { ar: 'حلول كير', en: 'Hulul Care' }, t: { ar: 'محفظة 1,500+ صنف', en: '1,500+ SKU portfolio' } },
