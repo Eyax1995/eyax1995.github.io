@@ -13,6 +13,7 @@
    ========================================================================== */
 
 import * as THREE from './vendor/three.module.min.js';
+import { buildEyadAvatar } from './eyad-avatar.js?v=5';
 
 export function mountEyad3D(canvas, callbacks = {}) {
   if (!canvas) return null;
@@ -139,99 +140,16 @@ export function mountEyad3D(canvas, callbacks = {}) {
   /* ==========================================================================
      ULTRA-CRISP PIXAR 3D CHARACTER + EDGE-ONLY STUDIO RIM SHADER
      ========================================================================== */
-  const texLoader = new THREE.TextureLoader();
-  texLoader.setCrossOrigin('anonymous');
-
-  const VIEWS = ['growth_0', 'growth_r90', 'growth_back', 'growth_l90', 'strategy_0', 'wave_0'];
-  const texCache = {};
-  let loadedCount = 0;
-
-  VIEWS.forEach((key) => {
-    const tex = texLoader.load(`${assetBase}${key}.webp`, () => {
-      loadedCount++;
-      if (key === 'growth_0' && callbacks.onModelLoaded) callbacks.onModelLoaded();
-    });
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    texCache[key] = tex;
-  });
-
-  const charGeo = new THREE.PlaneGeometry(2.40, 3.20, 1, 1);
-
+  /* The character is built entirely from three.js geometry (see eyad-avatar.js). */
   const characterRig = new THREE.Group();
   characterRig.position.set(0, 0.14, 0);
   worldStage.add(characterRig);
 
-  /* Custom Studio Shader: 100% razor-sharp un-warped Pixar texture + clean edge-only rim glow */
-  function createCrispLayer(renderOrder) {
-    const mat = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        uMap: { value: texCache.growth_0 },
-        uOpacity: { value: renderOrder === 2 ? 1.0 : 0.0 },
-        uRimColor: { value: new THREE.Color(0xf2cfa0) },
-        uRimStrength: { value: 0.22 },
-        uLightDir: { value: new THREE.Vector2(0.0, 0.2) },
-        uFlash: { value: 0.0 }
-      },
-      vertexShader: `
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        uniform sampler2D uMap;
-        uniform float uOpacity;
-        uniform vec3 uRimColor;
-        uniform float uRimStrength;
-        uniform vec2 uLightDir;
-        uniform float uFlash;
-        varying vec2 vUv;
-
-        void main() {
-          vec4 c = texture2D(uMap, vUv);
-          if (c.a < 0.015) discard;
-
-          // Sample neighbor alpha strictly to find outer silhouette rim (never touches inner face!)
-          vec2 px = vec2(0.0045, 0.0034);
-          float aL = texture2D(uMap, vUv - vec2(px.x, 0.0)).a;
-          float aR = texture2D(uMap, vUv + vec2(px.x, 0.0)).a;
-          float aU = texture2D(uMap, vUv + vec2(0.0, px.y)).a;
-          float aD = texture2D(uMap, vUv - vec2(0.0, px.y)).a;
-          float edge = clamp(1.0 - min(min(aL, aR), min(aU, aD)), 0.0, 1.0);
-
-          // Directional rim bias driven subtly by live cursor position
-          vec2 grad = normalize(vec2(aR - aL, aU - aD) + 1e-4);
-          float dirBias = 0.55 + 0.45 * clamp(dot(-grad, normalize(uLightDir + vec2(0.001, 0.4))), 0.0, 1.0);
-
-          // Subtle crisp specular highlight on silhouette edge only — face & white shirt stay 100% pure!
-          vec3 col = c.rgb + uRimColor * (edge * dirBias * (uRimStrength + uFlash * 0.45));
-          col = clamp(col, 0.0, 1.0);
-          gl_FragColor = vec4(col, c.a * uOpacity);
-          #include <colorspace_fragment>
-        }
-      `
-    });
-    const mesh = new THREE.Mesh(charGeo, mat);
-    mesh.renderOrder = renderOrder;
-    return { mesh, mat, key: 'growth_0' };
-  }
-
-  const layerA = createCrispLayer(2);
-  const layerB = createCrispLayer(1);
-  characterRig.add(layerB.mesh);
-  characterRig.add(layerA.mesh);
-
-  function bindLayer(layer, key) {
-    if (layer.key === key || !texCache[key]) return;
-    layer.key = key;
-    layer.mat.uniforms.uMap.value = texCache[key];
-  }
+  const avatar = buildEyadAvatar(THREE);
+  characterRig.add(avatar.group);
+  scene.add(avatar.lights);
+  let loadedCount = 1;
+  if (callbacks.onModelLoaded) setTimeout(callbacks.onModelLoaded, 0);
 
   /* Soft Radial Studio Backlight Glow behind Character */
   const auraMat = new THREE.ShaderMaterial({
@@ -358,8 +276,6 @@ export function mountEyad3D(canvas, callbacks = {}) {
     targetStageScale: 0.90,
     pulseT: 0,
     bounceT: 0,
-    stanceBlend: 1.0,
-    prevFrontKey: 'growth_0',
     heroVisible: true,
     tabHidden: false
   };
@@ -388,10 +304,8 @@ export function mountEyad3D(canvas, callbacks = {}) {
     const th = LIGHTING_THEMES[name] || LIGHTING_THEMES.studio;
     state.theme = name;
     scene.background.setHex(th.bg);
-    [layerA, layerB].forEach((l) => {
-      l.mat.uniforms.uRimColor.value.setHex(th.rim);
-      l.mat.uniforms.uRimStrength.value = th.rimStrength;
-    });
+    avatar.setRim(th.rim, th.rimStrength);
+    avatar.setHolo(th.holo);
     hudRingMat.color.setHex(th.hudRing);
     pulseMat.color.setHex(th.hudRing);
     holoMat.color.setHex(th.holo);
@@ -439,7 +353,7 @@ export function mountEyad3D(canvas, callbacks = {}) {
       ndc.x = (e.clientX / window.innerWidth) * 2 - 1;
       ndc.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
-      if (raycaster.intersectObject(layerA.mesh, false).length > 0) {
+      if (raycaster.intersectObject(avatar.group, true).length > 0) {
         triggerPulse();
         if (callbacks.onCharacterClick) callbacks.onCharacterClick();
       }
@@ -470,48 +384,11 @@ export function mountEyad3D(canvas, callbacks = {}) {
   }
   document.addEventListener('visibilitychange', () => { state.tabHidden = document.hidden; });
 
-  function getFrontKeyForStance(stance) {
-    if (stance === 'strategy') return 'strategy_0';
-    if (stance === 'wave') return 'wave_0';
-    return 'growth_0';
-  }
-
-  function smoothstep(edge0, edge1, x) {
-    const t = clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);
-    return t * t * (3.0 - 2.0 * t);
-  }
-
-  function updateTurntableFrames(yaw, dt) {
+  /* Real geometry, so the turntable is a true rotation of the model. */
+  function isFront(yaw) {
     const TAU = Math.PI * 2;
-    const normYaw = ((yaw % TAU) + TAU) % TAU;
-    const frontKey = getFrontKeyForStance(state.stance);
-
-    const ring = [frontKey, 'growth_l90', 'growth_back', 'growth_r90'];
-    const sector = normYaw / (Math.PI * 0.5);
-    const idx0 = Math.floor(sector) % 4;
-    const idx1 = (idx0 + 1) % 4;
-    const frac = sector - Math.floor(sector);
-
-    const blend = smoothstep(0.22, 0.78, frac);
-    const key0 = ring[idx0];
-    const key1 = ring[idx1];
-
-    if (idx0 === 0 && blend < 0.02 && state.stanceBlend < 1.0) {
-      state.stanceBlend = Math.min(1.0, state.stanceBlend + dt * 4.5);
-      bindLayer(layerB, state.prevFrontKey);
-      bindLayer(layerA, frontKey);
-      layerA.mat.uniforms.uOpacity.value = state.stanceBlend;
-      layerB.mat.uniforms.uOpacity.value = 1.0 - state.stanceBlend;
-    } else {
-      bindLayer(layerA, key0);
-      bindLayer(layerB, key1);
-      layerA.mat.uniforms.uOpacity.value = 1.0 - blend;
-      layerB.mat.uniforms.uOpacity.value = blend;
-    }
-
-    const quadrantOffset = (frac > 0.5 ? frac - 1.0 : frac) * (Math.PI * 0.5);
-    const localMeshYaw = clamp(quadrantOffset * 0.24, -0.22, 0.22);
-    return { localMeshYaw, isNearFront: (normYaw < 0.50 || normYaw > TAU - 0.50) };
+    const n = ((yaw % TAU) + TAU) % TAU;
+    return n < 0.6 || n > TAU - 0.6;
   }
 
   const clock = new THREE.Clock();
@@ -545,26 +422,28 @@ export function mountEyad3D(canvas, callbacks = {}) {
     camera.position.set(0, camY, camZ);
     camera.lookAt(0, 0.08, 0);
 
-    const { localMeshYaw, isNearFront } = updateTurntableFrames(state.orbitYaw, dt);
+    const isNearFront = isFront(state.orbitYaw);
     const breathe = reduced ? 0 : Math.sin(t * 2.0);
     const bounce = state.bounceT > 0 ? Math.sin(state.bounceT * Math.PI) * 0.07 : 0;
 
     characterRig.position.y = 0.14 + breathe * 0.018 + bounce;
     const scalePulse = 1.0 + breathe * 0.006 + bounce * 0.16;
-    characterRig.scale.set(scalePulse, scalePulse, 1.0);
+    characterRig.scale.setScalar(scalePulse);
 
     // Subtle crisp 3D perspective tilt tracking cursor (zero face distortion!)
     const lookYaw = clamp(state.smoothPointerX * 0.14 - state.stageX * 0.03, -0.18, 0.18);
     const lookPitch = clamp(state.smoothPointerY * 0.08, -0.10, 0.10);
-    characterRig.rotation.y = lerp(characterRig.rotation.y, localMeshYaw + lookYaw, damp);
-    characterRig.rotation.x = lerp(characterRig.rotation.x, lookPitch - state.orbitPitch * 0.20, damp);
+    characterRig.rotation.y = state.orbitYaw + lerp(characterRig.rotation.y - state.orbitYaw, lookYaw * 0.4, damp);
+    characterRig.rotation.x = lerp(characterRig.rotation.x, lookPitch * 0.3 - state.orbitPitch * 0.20, damp);
     characterRig.rotation.z = lerp(characterRig.rotation.z, -lookYaw * 0.05 + (state.stance === 'wave' ? Math.sin(t * 3.0) * 0.012 : 0), damp);
 
-    // Update silhouette rim direction & click flash on both shader layers
-    [layerA, layerB].forEach((l) => {
-      l.mat.uniforms.uLightDir.value.set(state.smoothPointerX, -state.smoothPointerY + 0.25);
-      l.mat.uniforms.uFlash.value = state.pulseT;
+    avatar.update(t, dt, {
+      stance: state.stance,
+      lookX: isNearFront ? state.smoothPointerX : 0,
+      lookY: isNearFront ? state.smoothPointerY : 0,
+      reduced
     });
+    avatar.setFlash(state.pulseT);
 
     pedestalGroup.rotation.y = state.orbitYaw;
     ticksGroup.rotation.y = t * 0.24;
@@ -617,11 +496,7 @@ export function mountEyad3D(canvas, callbacks = {}) {
 
   return {
     setStance(s) {
-      if (state.stance !== s) {
-        state.prevFrontKey = getFrontKeyForStance(state.stance);
-        state.stance = s;
-        state.stanceBlend = 0.0;
-      }
+      state.stance = s;
       const TAU = Math.PI * 2;
       state.targetYaw = Math.round(state.targetYaw / TAU) * TAU;
       triggerPulse();
