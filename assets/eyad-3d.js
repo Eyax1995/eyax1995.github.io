@@ -13,7 +13,7 @@
    ========================================================================== */
 
 import * as THREE from './vendor/three.module.min.js';
-import { buildEyadAvatar } from './eyad-avatar.js?v=5';
+import { buildEyadAvatar } from './eyad-avatar.js?v=6';
 
 export function mountEyad3D(canvas, callbacks = {}) {
   if (!canvas) return null;
@@ -140,7 +140,7 @@ export function mountEyad3D(canvas, callbacks = {}) {
   /* ==========================================================================
      ULTRA-CRISP PIXAR 3D CHARACTER + EDGE-ONLY STUDIO RIM SHADER
      ========================================================================== */
-  /* The character is built entirely from three.js geometry (see eyad-avatar.js). */
+  /* The character is a textured 3D model loaded by eyad-avatar.js. */
   const characterRig = new THREE.Group();
   characterRig.position.set(0, 0.14, 0);
   worldStage.add(characterRig);
