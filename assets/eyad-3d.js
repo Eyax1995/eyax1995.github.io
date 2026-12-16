@@ -13,7 +13,7 @@
    ========================================================================== */
 
 import * as THREE from './vendor/three.module.min.js';
-import { buildEyadAvatar } from './eyad-avatar.js?v=6';
+import { buildEyadAvatar } from './eyad-avatar.js?v=7';
 
 export function mountEyad3D(canvas, callbacks = {}) {
   if (!canvas) return null;
@@ -141,6 +141,7 @@ export function mountEyad3D(canvas, callbacks = {}) {
      ULTRA-CRISP PIXAR 3D CHARACTER + EDGE-ONLY STUDIO RIM SHADER
      ========================================================================== */
   /* The character is a textured 3D model loaded by eyad-avatar.js. */
+  const pointerNDC = new THREE.Vector2();
   const characterRig = new THREE.Group();
   characterRig.position.set(0, 0.14, 0);
   worldStage.add(characterRig);
@@ -441,6 +442,8 @@ export function mountEyad3D(canvas, callbacks = {}) {
       stance: state.stance,
       lookX: isNearFront ? state.smoothPointerX : 0,
       lookY: isNearFront ? state.smoothPointerY : 0,
+      camera,
+      pointer: pointerNDC.set(state.smoothPointerX, -state.smoothPointerY),
       reduced
     });
     avatar.setFlash(state.pulseT);
