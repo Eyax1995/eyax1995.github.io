@@ -23,18 +23,9 @@ var DATA = {
     { num: 12, suffix: '+', display: '12+',
       label: { ar: 'سنة في قيادة التطوير والفرق التجارية', en: 'Years leading commercial teams & growth' },
       src: { ar: 'اثنا عشر دورًا قياديًا وتشغيليًا في السوق السعودي', en: 'Twelve leadership & commercial roles in Saudi Arabia' } },
-    { num: 99, suffix: '%+', display: '99%+',
-      label: { ar: 'نمو الحصة السوقية للمنتجات أمام المنافسين', en: 'Product market share growth vs. competitors' },
-      src: { ar: 'حلول كير · عبر نون وأمازون وترينديول وسلة', en: 'Hulul Care · across Noon, Amazon, Trendyol & Salla' } },
     { num: 1500, suffix: '+', display: '1,500+',
       label: { ar: 'صنف ومنتج تحت الإدارة التجارية والتسويقية', en: 'SKUs managed across e-commerce marketplaces' },
-      src: { ar: 'حلول كير · محفظة متعددة العلامات مع نمو 95%+ في الطلبات', en: 'Hulul Care · multi-brand portfolio with 95%+ order growth' } },
-    { num: 4700, suffix: '+', display: '4,700+',
-      label: { ar: 'جهة اتصال تجارية و900+ نشاط فعّال', en: 'Business contacts & 900+ active companies' },
-      src: { ar: 'بُنيت في وكالة عقال وموثقة في شراكة EventX', en: 'Built at Aqaal Agency, documented in EventX partnership' } },
-    { num: 620, suffix: '', display: '620',
-      label: { ar: 'تعديلًا منشورًا على منصة تشغيل بنيتها في ثلاثة أشهر', en: 'Shipped changes to an operating platform I built in three months' },
-      src: { ar: 'سجل المستودع · 16 سبتمبر حتى 12 ديسمبر 2026', en: 'Repository history · 16 Sep to 12 Dec 2026' } }
+      src: { ar: 'حلول كير · محفظة متعددة العلامات على نون وأمازون وترينديول وسلة', en: 'Hulul Care · multi-brand portfolio across Noon, Amazon, Trendyol & Salla' } }
   ],
 
   pillars: [
@@ -102,15 +93,7 @@ var DATA = {
         { h: { ar: 'الأثر والنتيجة', en: 'The Outcome' },
           p: { ar: 'نظام واحد يشغّل القطاع يوميًا لفريق بثمانية أدوار وصلاحيات، بدل أكثر من أداة اشتراك. كل قرار مالي يمر بتوقيع وسجل تدقيق، وكل رقم في التقارير محسوب من المستند لا مكتوب باليد.', en: 'One system running the sector every day for a team with eight roles and permission levels, in place of several subscription tools. Every financial decision passes a signature and an audit log, and every report figure is computed from the source document, never typed in.' } }
       ],
-      hasStudy: false,
-      figs: [
-        { v: '620', badge: 'doc', p: { ar: 'تعديلًا منشورًا في 88 يومًا', en: 'Changes shipped in 88 days' }, b: { ar: 'موثّق', en: 'Documented' } },
-        { v: '138', badge: 'doc', p: { ar: 'وحدة برمجية · 89 للخادم و49 للواجهة', en: 'Code modules · 89 server, 49 interface' }, b: { ar: 'موثّق', en: 'Documented' } },
-        { v: '49', badge: 'doc', p: { ar: 'ترقية لقاعدة البيانات بلا توقف للخدمة', en: 'Database upgrades with no downtime' }, b: { ar: 'موثّق', en: 'Documented' } },
-        { v: '24', badge: 'doc', p: { ar: 'حزمة اختبار آلي تتجاوز ألف فحص', en: 'Automated test suites, over a thousand checks' }, b: { ar: 'موثّق', en: 'Documented' } },
-        { v: '9', badge: 'doc', p: { ar: 'منصات تواصل تُنشر عليها مباشرة', en: 'Social platforms published to directly' }, b: { ar: 'موثّق', en: 'Documented' } },
-        { v: '84 / 110', badge: 'doc', p: { ar: 'من العملاء المحتملين وصلوا عبر واتساب وسُجّلوا آليًا', en: 'Leads arrived via WhatsApp and were logged automatically' }, b: { ar: 'موثّق', en: 'Documented' } }
-      ] },
+      hasStudy: false },
     { id: 'rafidain', tab: { ar: 'ليالي الرافدين', en: 'Rafidain Nights' },
       org: { ar: 'وكالة عقال (Aqaal) · دراسة استثمارية', en: 'Aqaal Agency · Investment Study' }, yr: '2026',
       title: { ar: 'ليالي الرافدين · تحويل فكرة حفل إلى قرار استثماري محسوب', en: 'Rafidain Nights · Turning a concert pitch into a bankable investment case' },
@@ -135,7 +118,7 @@ var DATA = {
         { h: { ar: 'التحدي التجاري', en: 'The Situation' },
           p: { ar: 'شركة فعاليات قوية جدًا في التنفيذ الميداني، لكن تسويقها وحضورها الرقمي متأخران عن قدراتها الفعلية على الأرض.', en: 'A strong events execution company whose digital presence and marketing lagged behind its on-ground delivery.' } },
         { h: { ar: 'الهيكلة والتنفيذ', en: 'What I Built' },
-          p: { ar: 'صممتُ شراكة تكاملية لا تنافسية: هم يتولون التنفيذ الميداني ونحن نقود التسويق والهوية والمنصات، مع إطار إحالات متبادل عبر قاعدة 4,700+ جهة اتصال و900+ نشاط تجاري.', en: 'Engineered a complementary partnership with a mutual-referral engine across 4,700+ contacts & 900+ businesses and 90-day KPIs.' } },
+          p: { ar: 'صممتُ شراكة تكاملية لا تنافسية: هم يتولون التنفيذ الميداني ونحن نقود التسويق والهوية والمنصات، مع إطار إحالات متبادل بين قاعدتي عملاء الطرفين.', en: 'Engineered a complementary partnership with a mutual-referral framework across both client bases and 90-day KPIs.' } },
         { h: { ar: 'الأثر والنتيجة', en: 'The Outcome' },
           p: { ar: 'إطار عمل B2B جاهز للتنفيذ يتيح لكل طرف الوصول المباشر إلى عملاء الطرف الآخر بتكلفة استحواذ شبه صفرية.', en: 'An executable B2B alliance giving each partner direct access to the other’s enterprise base.' } }
       ], hasStudy: false },
@@ -183,7 +166,7 @@ var DATA = {
       org: { ar: 'مجموعة تجارية متعددة القطاعات · جدة', en: 'A multi-sector business group · Jeddah' },
       bullets: [
         { ar: 'قيادة قطاع التسويق: المبيعات والعملاء والمحتوى والحملات والفريق.', en: 'Leading the marketing sector: sales, clients, content, campaigns and the team.' },
-        { ar: 'تصميم وقيادة بناء منصة التشغيل الكاملة للقطاع بالذكاء الاصطناعي خلال ثلاثة أشهر (620 تعديلًا منشورًا، 138 وحدة، 24 حزمة اختبار).', en: 'Designed and led the AI-assisted build of the sector’s full operating platform in three months (620 shipped changes, 138 modules, 24 test suites).' }
+        { ar: 'تصميم وقيادة بناء منصة التشغيل الكاملة للقطاع بالذكاء الاصطناعي خلال ثلاثة أشهر.', en: 'Designed and led the AI-assisted build of the sector’s full operating platform in three months.' }
       ] },
     { when: { ar: 'سبتمبر 2026 – الآن', en: 'Sep 2026 – Present' }, now: true,
       role: { ar: 'مدير التطوير للقطاعات والكيان الأم', en: 'Director of Development, all sectors & parent company' },
@@ -198,7 +181,7 @@ var DATA = {
       bullets: [
         { ar: 'قيادة تطوير الأعمال والاستراتيجية التجارية لوكالة إبداع وتسويق سعودية.', en: 'Lead business development and commercial strategy for a Saudi creative & marketing agency.' },
         { ar: 'إعداد دراسة استثمارية متكاملة لمشروع ترفيهي كبير (4 سيناريوهات مالية، تحليل حساسية، قمع تسويق وCAC).', en: 'Authored a full investment feasibility study (4 scenarios, sensitivity testing, full-funnel CAC).' },
-        { ar: 'هيكلة شراكة استراتيجية B2B عبر قاعدة علاقات تضم 4,700+ جهة و900+ نشاط تجاري.', en: 'Structured a B2B strategic partnership leveraging a 4,700+ contact / 900+ business network.' }
+        { ar: 'هيكلة شراكة استراتيجية B2B مع شركة فعاليات بإطار إحالات متبادلة.', en: 'Structured a B2B strategic partnership with an events company, built on mutual referrals.' }
       ] },
     { when: { ar: 'يونيو – سبتمبر 2026', en: 'Jun – Sep 2026' },
       role: { ar: 'مدير التطوير', en: 'Development Director' },
@@ -211,8 +194,7 @@ var DATA = {
       role: { ar: 'مدير التسويق', en: 'Marketing Director' },
       org: { ar: 'شركة حلول كير · جدة', en: 'Hulul Care · Jeddah' },
       bullets: [
-        { ar: 'إدارة أكثر من 1,500 صنف ومنتج على نون وترينديول وأمازون وسلة.', en: 'Managed 1,500+ SKUs across Noon, Trendyol, Amazon, and Salla.' },
-        { ar: 'نمو 95%+ في الطلبات والمبيعات ونمو تجاوز 99% في الحصة السوقية مقابل المنافسين.', en: 'Delivered 95%+ order/sales growth and 99%+ market share growth vs. competitors.' }
+        { ar: 'إدارة أكثر من 1,500 صنف ومنتج على نون وترينديول وأمازون وسلة.', en: 'Managed 1,500+ SKUs across Noon, Trendyol, Amazon, and Salla.' }
       ] },
     { when: { ar: 'خبرة قيادية', en: 'Leadership Role' },
       role: { ar: 'مدير التسويق', en: 'Marketing Manager' },
