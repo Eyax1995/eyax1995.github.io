@@ -248,7 +248,7 @@ var DATA = {
   ],
 
   creds: [
-    { y: '2018', n: { ar: 'بكالوريوس إدارة أعمال', en: 'Bachelor of Business Administration' }, by: { ar: 'جامعة السودان للعلوم والتكنولوجيا', en: 'Sudan University' }, u: 'https://drive.google.com/file/d/1fkYdYW6YYHjCPB2zDwRNmzQgDq44FeIJ/view' },
+    { y: '2018', n: { ar: 'بكالوريوس إدارة أعمال', en: 'Bachelor of Business Administration' }, by: { ar: 'جامعة السودان المفتوحة · نظم المعلومات الإدارية', en: 'Open University of Sudan · Management Information Systems' }, u: 'https://drive.google.com/file/d/1fkYdYW6YYHjCPB2zDwRNmzQgDq44FeIJ/view' },
     { y: '2023', n: { ar: 'مهارات التسويق الفعّال', en: 'Effective Marketing Skills' }, by: { ar: 'Google Digital Garage', en: 'Google Digital Garage' } },
     { y: '2024', n: { ar: 'الذكاء الاصطناعي في التسويق', en: 'AI in Marketing Workshop' }, by: { ar: 'برنامج تدريبي متقدم', en: 'Advanced Training Programme' } }
   ],
@@ -302,6 +302,7 @@ var ICONS = {
   wa:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1 1 21 11.5Z"/></svg>',
   in:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5v6M7.5 7.6v.1M11.8 16.5v-6M16.2 16.5v-3.3a2.2 2.2 0 0 0-4.4 0"/></svg>',
   cv:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h4.5"/></svg>',
+  ig:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg>',
   ext:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>',
   chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
 };
@@ -703,6 +704,7 @@ function renderAll(){
     { kind: 'copy', icon: ICONS.copy, t: { ar: 'نسخ البريد الإلكتروني', en: 'Copy Email' } },
     { kind: 'link', href: 'https://wa.me/966592498289', icon: ICONS.wa, t: { ar: 'واتساب مباشر', en: 'WhatsApp Direct' } },
     { kind: 'link', href: 'https://www.linkedin.com/in/eyax249', icon: ICONS.in, t: { ar: 'لينكدإن · LinkedIn', en: 'LinkedIn Profile' } },
+    { kind: 'link', href: 'https://www.instagram.com/eyax.249/', icon: ICONS.ig, t: { ar: 'انستغرام · eyax.249', en: 'Instagram · eyax.249' } },
     { kind: 'cv', hrefAr: 'assets/cv/Eyad_CV_AR.html', hrefEn: 'assets/cv/Eyad_CV_EN.html', icon: ICONS.cv, t: { ar: 'تحميل السيرة PDF', en: 'Download Resume' } }
   ].forEach(function(d){
     if(d.kind === 'copy'){
