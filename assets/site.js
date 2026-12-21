@@ -687,7 +687,7 @@ function renderAll(){
     { kind: 'link', href: 'https://wa.me/966592498289', icon: ICONS.wa, t: { ar: 'واتساب مباشر', en: 'WhatsApp Direct' } },
     { kind: 'link', href: 'https://www.linkedin.com/in/eyax249', icon: ICONS.in, t: { ar: 'لينكدإن · LinkedIn', en: 'LinkedIn Profile' } },
     { kind: 'link', href: 'https://www.instagram.com/eyax.249/', icon: ICONS.ig, t: { ar: 'انستغرام · eyax.249', en: 'Instagram · eyax.249' } },
-    { kind: 'cv', hrefAr: 'assets/cv/Eyad_CV_AR.html', hrefEn: 'assets/cv/Eyad_CV_EN.html', icon: ICONS.cv, t: { ar: 'تحميل السيرة PDF', en: 'Download Resume' } }
+    { kind: 'cv', hrefAr: 'assets/cv/Eyad_CV_AR.pdf', hrefEn: 'assets/cv/Eyad_CV_EN.pdf', icon: ICONS.cv, t: { ar: 'تحميل السيرة PDF', en: 'Download Resume (PDF)' } }
   ].forEach(function(d){
     if(d.kind === 'copy'){
       var btn = el('button', 'dlink');
