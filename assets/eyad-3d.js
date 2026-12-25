@@ -13,7 +13,7 @@
    ========================================================================== */
 
 import * as THREE from './vendor/three.module.min.js';
-import { buildEyadAvatar } from './eyad-avatar.js?v=7';
+import { buildEyadAvatar } from './eyad-avatar.js?v=8';
 
 export function mountEyad3D(canvas, callbacks = {}) {
   if (!canvas) return null;
