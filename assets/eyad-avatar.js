@@ -11,7 +11,10 @@
    ========================================================================== */
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 
-const MODEL_URL = new URL('./models/eyad-avatar.glb?v=2', import.meta.url).href;
+const MODEL_URL = new URL('./models/eyad-avatar.glb?v=3', import.meta.url).href;
+/* Shown in the model's place while it downloads, and kept if it never arrives. */
+const POSTER_URL = new URL('./pixar3d/growth_0.webp', import.meta.url).href;
+const POSTER_ASPECT = 864 / 1152;
 const FEET_Y = -1.62;   /* a little below the pedestal top (-1.44): the faded hem sits in its glow */
 const HEIGHT = 2.62;    /* rendered height of the character */
 
@@ -43,6 +46,24 @@ export function buildEyadAvatar(THREE, { onReady } = {}) {
 
   let model = null, bones = {}, rest = {}, eyeLocal = null, eyeAxes = null;
   const mats = [];
+
+  /* placeholder: the character's front render, standing on the pedestal */
+  let poster = null;
+  new THREE.TextureLoader().load(POSTER_URL, (tex) => {
+    if (model) { tex.dispose(); return; }
+    tex.colorSpace = THREE.SRGBColorSpace;
+    poster = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    poster.center.set(0.5, 0);
+    poster.scale.set(HEIGHT * 1.08 * POSTER_ASPECT, HEIGHT * 1.08, 1);
+    poster.position.y = FEET_Y;
+    group.add(poster);
+  });
+  function dropPoster() {
+    if (!poster) return;
+    group.remove(poster);
+    poster.material.map.dispose(); poster.material.dispose();
+    poster = null;
+  }
 
   new GLTFLoader().load(MODEL_URL, (gltf) => {
     model = gltf.scene;
@@ -79,8 +100,9 @@ export function buildEyadAvatar(THREE, { onReady } = {}) {
       const ax = (x, y, z) => head.worldToLocal(w(EYE_CENTER[0] + x, EYE_CENTER[1] + y, EYE_CENTER[2] + z)).sub(eyeLocal).normalize();
       eyeAxes = { right: ax(1, 0, 0), up: ax(0, 1, 0), fwd: ax(0, 0, 1) };
     }
+    dropPoster();
     if (onReady) onReady();
-  }, undefined, (err) => { console.warn('[eyad-avatar] model failed to load', err); });
+  }, undefined, (err) => { console.warn('[eyad-avatar] model failed to load, keeping the poster', err); });
 
   function patchShader(sh) {
     sh.vertexShader = 'uniform mat4 uNode;\nvarying vec3 vMP;\nvarying float vPY;\n' + sh.vertexShader
